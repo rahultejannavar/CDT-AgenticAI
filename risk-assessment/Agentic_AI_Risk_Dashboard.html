@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic AI Risk Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" onerror="window._libError=true"></script>
+<style>
+:root{--navy:#1F3864;--blue:#2E5597;--ink:#1d2433;--muted:#5b6475;--line:#dde3ec;--bg:#f5f7fb;--card:#fff;--soft:#eaf0f8;
+--low:#C6EFCE;--lowT:#1e6b34;--med:#FFEB9C;--medT:#7a5c00;--high:#F8CBAD;--highT:#8a3b12;--crit:#E06666;--critT:#fff;--gap:#c0392b;--ok:#2e7d4f}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45}
+header{background:var(--navy);color:#fff;padding:22px 16px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+header h1{margin:0;font-size:24px;letter-spacing:.2px}
+header p{margin:4px 0 0;opacity:.85}
+main{padding:20px 0 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:18px}
+.card h2{margin:0 0 4px;font-size:17px;color:var(--navy)}
+.card .sub{margin:0 0 14px;color:var(--muted);font-size:13px}
+.btn{display:inline-block;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:7px;padding:8px 14px;font-size:13px;cursor:pointer;margin:4px 6px 4px 0}
+.btn.ghost{background:#fff;color:var(--blue)}
+.drop{border:2px dashed #aab6c8;border-radius:10px;padding:26px;text-align:center;background:#fafcff}
+.drop.over{background:var(--soft);border-color:var(--blue)}
+.hidden{display:none!important}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.kpi .v{font-size:26px;font-weight:700}
+.kpi .l{color:var(--muted);font-size:12px}
+.z-Low{background:var(--low);color:var(--lowT)}.z-Medium{background:var(--med);color:var(--medT)}.z-High{background:var(--high);color:var(--highT)}.z-Critical{background:var(--crit);color:var(--critT)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:600;font-size:12px;white-space:nowrap}
+.matrix{display:grid;grid-template-columns:120px repeat(3,1fr);gap:6px}
+.matrix .ch,.matrix .rh{font-weight:600;font-size:12px;color:var(--muted);display:flex;align-items:center}
+.matrix .ch{justify-content:center;text-align:center;padding:4px}
+.cell{min-height:110px;border-radius:8px;padding:8px;position:relative;min-width:0;overflow-wrap:anywhere}
+.matrix>*{min-width:0}
+.cell .zl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;opacity:.75}
+.chip{display:block;margin-top:6px;background:#fff;color:var(--ink);border-radius:6px;padding:4px 7px;font-size:12px;border-left:6px solid #999;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.chip b{font-weight:600}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:var(--navy);color:#fff;text-align:left;font-weight:600;padding:7px 8px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:#f3f6fb}
+.hm td.c{text-align:center;font-weight:600;min-width:64px}
+.on{background:#F8CBAD;color:#8a3b12}.off{background:#f4f6f9;color:#9aa3b2}
+.bar{display:flex;height:18px;border-radius:5px;overflow:hidden;background:#eef1f6;min-width:160px}
+.bar span{display:block;height:100%}
+.b-ok{background:var(--ok)}.b-gap{background:var(--gap)}.b-na{background:#c9d0db}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid2>*{min-width:0}
+.verdict{border-radius:10px;padding:14px 16px;margin:10px 0}
+.verdict h3{margin:0 0 4px;font-size:16px}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 4px}
+.path .step{background:var(--soft);border-radius:6px;padding:5px 9px;font-size:12px}
+.path .arr{color:var(--muted)}
+.risk{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px}
+.risk .fam{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.gapitem{border-left:4px solid var(--gap);background:#fdf3f2;padding:8px 10px;border-radius:0 6px 6px 0;margin-bottom:6px}
+.gapitem .ref{font-size:12px;color:var(--muted)}
+.rec{padding:10px 12px;border-radius:8px;background:var(--soft);margin-bottom:8px}
+select{padding:7px 9px;border-radius:7px;border:1px solid var(--line);font-size:14px;max-width:100%}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px}
+.toolbar .info{color:var(--muted);margin-right:auto}
+footer{color:var(--muted);font-size:12px;padding:10px 0 30px}
+.err{background:#fdecea;color:#8a1c1c;border-radius:8px;padding:10px;margin-top:10px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}.matrix{grid-template-columns:70px repeat(3,1fr)}.cell{min-height:90px;padding:6px}.chip{font-size:11px}header h1{font-size:20px}}
+@media print{body{background:#fff}.noprint,.toolbar,#upload{display:none!important}.card{break-inside:avoid;border-color:#ccc}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Agentic AI Risk Dashboard</h1>
+<p>Portfolio view of agentic AI projects assessed with the Agentic AI Project Risk Self-Assessment Template</p>
+</div></header>
+<main class="wrap">
+
+<section class="card" id="upload">
+<h2>Load assessments</h2>
+<p class="sub">Upload one completed workbook per project. You can select several files at once. Files are read in your browser only and are not sent anywhere.</p>
+<div class="drop" id="drop">
+<p><strong>Drag and drop .xlsx files here</strong>, or</p>
+<label class="btn">Choose files<input type="file" id="file" accept=".xlsx" multiple hidden></label>
+<button class="btn ghost" id="sampleBtn">Load examples (17 opportunities from the CDT opportunity map)</button>
+<p class="sub" style="margin-top:10px">Each file must keep the template's sheets: Project Profile, Risk Profile, and Controls. The controls, their wording, and the level each is required from are read from each workbook, so edited templates work as long as the Q ID, Theme, Question, and Required from zone columns keep their names.</p>
+</div>
+<div id="errors"></div>
+</section>
+
+<div id="dash" class="hidden">
+<div class="toolbar noprint">
+<span class="info" id="info"></span>
+<label class="btn ghost">Add files<input type="file" id="file2" accept=".xlsx" multiple hidden></label>
+<button class="btn ghost" id="csvBtn">Download summary (CSV)</button>
+<button class="btn ghost" onclick="window.print()">Print or save as PDF</button>
+<button class="btn ghost" id="clearBtn">Start over</button>
+</div>
+
+<div class="kpis" id="kpis"></div>
+
+<section class="card">
+<h2>1. Portfolio risk matrix</h2>
+<p class="sub">Each project sits where it starts: impact if wrong (rows) by freedom to act (columns). The colored edge and label show its final zone after amplifiers. Click a project for details.</p>
+<div class="matrix" id="matrix"></div>
+<div class="legend"><span><i class="z-Low"></i>Low</span><span><i class="z-Medium"></i>Medium</span><span><i class="z-High"></i>High</span><span><i class="z-Critical"></i>Critical</span><span>▲1 / ▲2 = risk level raised by amplifiers (the box does not move)</span></div>
+</section>
+
+<section class="card">
+<h2>2. Project summary</h2>
+<p class="sub">Control readiness is the share of controls required for the project's final zone that are in place.</p>
+<div class="tw"><table id="summary"></table></div>
+</section>
+
+<div class="grid2">
+<section class="card">
+<h2>3. Amplifiers</h2>
+<p class="sub">Factors that make an agent riskier. They raise the risk level, not the box: two or three raise it one step, four or five raise it two steps (Low → Medium → High → Critical).</p>
+<div class="tw"><table class="hm" id="amps"></table></div>
+</section>
+<section class="card">
+<h2>4. Risks to watch</h2>
+<p class="sub">Risks flagged by each project's answers, using the template V2 rules. Reliability and Overreliance apply to every agent.</p>
+<div class="tw"><table class="hm" id="risks"></table></div>
+</section>
+</div>
+
+<section class="card">
+<h2>5. Control readiness</h2>
+<p class="sub">Required controls for each project's zone: in place, gap, or not yet answered. The table shows readiness by theme.</p>
+<div class="tw"><table id="ready"></table></div>
+<div class="legend"><span><i class="b-ok"></i>In place</span><span><i class="b-gap"></i>Gap (No or Unsure)</span><span><i class="b-na"></i>Not answered</span></div>
+<div class="tw" style="margin-top:14px"><table class="hm" id="themes"></table></div>
+</section>
+
+<section class="card">
+<h2>6. Most common control gaps</h2>
+<p class="sub">Controls missing most often among the projects that require them. These are good candidates for shared, statewide fixes.</p>
+<div class="tw"><table id="topgaps"></table></div>
+</section>
+
+<section class="card">
+<h2>7. Recommendations for leadership</h2>
+<p class="sub">Generated from the results. Review them with the project owners before acting.</p>
+<div id="recs"></div>
+</section>
+
+<section class="card" id="detailCard">
+<h2>8. Project deep-dive</h2>
+<p class="sub">Choose a project to see its risk path, the risks to watch, its open gaps, and where to focus.</p>
+<select id="pick"></select>
+<div id="detail"></div>
+</section>
+</div>
+
+<footer>
+Agentic AI Risk Dashboard · v2.0 (matches template V2) · Built on the NIST AI Risk Management Framework 1.0, EU AI Act, Canada Algorithmic Impact Assessment, Singapore Model AI Governance Framework for Agentic AI, OWASP Top 10 for LLM Applications, California SIMM 5305-F, California Enterprise Architecture Framework, and the International AI Safety Report (2025). Examples come from the PIL team's CDT agentic AI opportunity map, scored by the team from each workflow description. These scores are illustrative and are not CDT's assessment. One hypothetical project shows how Part B works.
+</footer>
+</main>
+
+<script>
+const BANK = {"risk": [["I1", "Impact if wrong", "Could the agent's work affect a resident's rights, benefits, safety or legal status, or a state employee's duties, evaluation or discipline?", "High impact", "Decisions with legal or similarly significant effects on people are high-risk under AB 302 (Gov. Code \u00a711546.45.5). Decisions about staff fall under SB 947, the Dills Act and the Civil Rights Council ADS regulations. WEF: ethical threat."], ["I2", "Impact if wrong", "Could harm reach a resident or employee before a person can review or contest it?", "High impact", "Harm that lands before review is hard to fix (Robodebt, 2023). SB 896 requires a way to reach a person; SB 947 requires human confirmation before automated discipline. WEF: error consequence."], ["I3", "Impact if wrong", "Could a mistake affect public money, state security, legal or public records, or the work of other departments?", "Medium impact", "Operational, financial and security harm that spreads beyond one team. SAM 5300 (state information security); California Public Records Act; WEF: function criticality."], ["I4", "Impact if wrong", "Would a mistake be hard to undo (for example, a sent message, a submitted filing, a deleted record or a changed permission)?", "Medium impact", "WEF asks how severe and reversible errors are. Low reversibility needs stronger checks and a tested rollback (control C22). NIST AI RMF 1.0, Manage."], ["F1", "Freedom to act", "Can the agent use tools or take actions in systems (send, submit, create, change, approve or delete), not only give information or drafts to a person who then decides?", "Level 2 or higher", "Tool use is what makes an agent able to act: WEF describes agentic AI as executing multi-step workflows. A model with tools can cause harm directly (OWASP LLM Top 10, Excessive Agency)."], ["F2", "Freedom to act", "Can the agent take important actions, or chain several steps together, without a person approving each one first?", "Level 3", "Acting alone, or chaining steps, removes the human checkpoint. WEF calls for human-in-the-loop or human-on-the-loop oversight with escalation paths."], ["M1", "Amplifiers", "Wide reach: will the agent work in a shared capability used by many departments or statewide, or pass work to other agents or systems?", "Amplifier", "One error spreads across departments, and agents passing work to other agents multiply it. California Enterprise Architecture Framework (core capabilities); WEF: cross-organization workflows."], ["M2", "Amplifiers", "Low observability: could the agent's mistakes or gradual drift be hard to notice, or take a long time to show?", "Amplifier", "Hidden errors and drift can run for months. WEF: continuous monitoring for behavioural drift; NIST AI RMF 1.0, Measure."], ["M3", "Amplifiers", "Untrusted input: will the agent read content from outside the team, such as emails, web pages, uploads from residents or vendors, or other agents' outputs?", "Amplifier", "Hidden instructions in content can hijack an agent. WEF: adversarial attacks through external integrations; OWASP LLM Top 10, Prompt Injection."], ["M4", "Amplifiers", "Sensitive access: can the agent reach personal information, confidential data, credentials, or systems that control other systems?", "Amplifier", "Broad access lets errors or attacks go further. Information Practices Act (Civ. Code \u00a71798 et seq.); SAM 5300 data classification; SIMM 5305-F; WEF: privacy and data issues."], ["M5", "Amplifiers", "Outside change: can the vendor update the model or tools without notice or state approval (no version pinning or change-notice terms in the contract)?", "Amplifier", "The agent's behavior can change without anyone at the state deciding. EO N-12-23 (GenAI procurement); reduced by control C31 (vendor terms)."]], "controls": [["C1", "Govern", "Ownership and accountability", "Is there a named business owner and technical owner accountable for the agent's results?", "Low", "No one answers for the agent's mistakes.", "Name both owners in the project charter.", "WEF Readiness Framework (2026), clear governance structures; NIST AI RMF 1.0, Govern"], ["C34", "Govern", "Ownership and accountability", "Have CDT and the department agreed in writing who builds, runs, monitors and answers for the agent?", "Medium", "CDT supplies the tool and the department uses it, so responsibility falls through the gap.", "Write a short shared-responsibility agreement (who does what) before the pilot.", "California Enterprise Architecture Framework; WEF Readiness Framework (2026), clear governance structures; PIL team proposal"], ["C3", "Govern", "Legal authority", "Has legal counsel confirmed that every action the agent can take is within the department's legal authority?", "Medium", "The agent may act outside legal authority.", "Have counsel review each action type on the agent's mandate (C5).", "EO N-12-23; SB 896, GenAI Accountability Act (Gov. Code \u00a711549.63 et seq.); WEF Readiness Framework (2026), legal clarity"], ["C4", "Govern", "Labor relations", "Has the labor relations office been notified, and have unions had the chance to meet and confer, before staff duties change?", "Low", "Changing duties without meet and confer can violate the Dills Act and lose staff trust.", "Notify labor relations and the exclusive representative before the pilot; record the response.", "Ralph C. Dills Act (Gov. Code \u00a7\u00a73512\u20133524); EO N-6-26 (2026); WEF Readiness Framework (2026), internal resistance"], ["C5", "Govern", "Bounded autonomy", "Is there a written agent mandate listing what the agent may do, must never do, and must escalate to a person?", "Low", "The agent's limits are unclear to staff and vendors.", "Write allowed, never-do and escalate-to-human lists; review them with the owner.", "WEF Readiness Framework (2026), bounded autonomy (agent mandates and operating scopes); Singapore Model AI Governance Framework for Agentic AI"], ["C6", "Govern", "Access", "Does the agent have only the access and permissions this task needs?", "Medium", "Any error or attack reaches more systems than needed.", "Remove all access not needed for the actions on the mandate.", "NIST SP 800-53 AC-6 (least privilege); OWASP Top 10 for LLM Applications, Excessive Agency"], ["C30", "Govern", "Access", "Does the agent use its own account (not a person's), with authenticated, authorized and encrypted access to every tool and API it calls?", "Low", "Agent actions can't be told apart from staff actions, and one stolen credential reaches every connected system.", "Give the agent a dedicated service identity, scoped API credentials and encrypted connections.", "WEF Readiness Framework (2026), strong authentication and authorization for external tools and APIs; SAM 5300 (state information security); OWASP LLM Top 10"], ["C31", "Govern", "Vendor and procurement", "Does the contract pin the model version, require notice before changes, and bar the vendor from training on state data?", "Medium", "The vendor can change the agent's behavior or reuse state data without the state deciding.", "Add version, change-notice and data-use terms; follow state GenAI procurement guidance.", "EO N-12-23 (GenAI procurement); SIMM 5305-F; reduces Risk Profile M5"], ["C32", "Govern", "Data and privacy", "Is the data the agent can reach classified, approved for use with this tool, and handled under state privacy law?", "Low", "Personal or confidential data is exposed or used beyond its purpose.", "Classify the data, confirm approval with the information security officer, and record the privacy basis.", "Information Practices Act (Civ. Code \u00a71798 et seq.); SAM 5300; WEF Readiness Framework (2026), privacy and data issues"], ["C35", "Govern", "Records", "Are the agent's outputs and logs kept under the department's records retention schedule and retrievable for public records requests?", "Medium", "Records are lost or can't be produced when requested.", "Map agent outputs and logs to the retention schedule.", "California Public Records Act (Gov. Code \u00a77920.000 et seq.)"], ["C36", "Before deployment", "Workflow design", "Has the workflow been mapped and redesigned before adding the agent, rather than automating the current process as is?", "Low", "The agent automates an inefficient process.", "Map the current workflow and remove unneeded steps before building.", "WEF Readiness Framework (2026), redesign workflows before automating (ESOAR)"], ["C37", "Before deployment", "Data readiness", "Is the data the agent needs accurate, accessible and connected to the systems it must use?", "Medium", "The agent works from incomplete or wrong data, or fails where systems connect.", "Test data quality and system connections with real records before the pilot.", "WEF Readiness Framework (2026), data type and quality; technical integration complexity"], ["C7", "Before deployment", "Testing", "Has the agent been tested in a sandbox on realistic and unusual cases, against a pass threshold?", "Medium", "Reliability problems appear only after launch.", "Build a sandbox test set of realistic and edge cases; set a pass threshold.", "WEF Readiness Framework (2026), sandbox testing before deployment; NIST AI RMF 1.0 (valid and reliable)"], ["C8", "Before deployment", "Security testing", "Is outside content kept separate from the agent's instructions, and has the agent been red-teamed for prompt injection and misuse?", "Medium", "Hidden instructions in emails, documents or web pages can hijack the agent.", "Separate trusted instructions from untrusted content; red-team with direct and indirect prompt injection.", "WEF Readiness Framework (2026), adversarial attacks and external integrations; OWASP LLM Top 10, Prompt Injection"], ["C9", "Before deployment", "Ethical impact", "If outputs affect residents or employees, has an ethical impact and bias assessment been done? (Answer Yes if outputs do not affect people.)", "High", "Unfair outcomes reach residents or staff at scale.", "Test outcomes across groups, document fixes, and keep results for the AI inventory.", "WEF Readiness Framework (2026), ethical impact assessments; Cal. Code Regs. tit. 2, \u00a7\u00a711008\u201311017.1 (automated decision systems in employment); NIST SP 1270"], ["C10", "Before deployment", "Pilot and baseline", "Has baseline data (time on task, error rate) been collected, and does the pilot have success criteria and a scale-or-stop decision point?", "Low", "The project can't show value, and a weak pilot keeps running.", "Measure the baseline; set success criteria and a decision date before launch.", "WEF Readiness Framework (2026), pilots with defined decision points; PIL team proposal"], ["C12", "Before deployment", "Continuity", "Can the service continue without the agent if it fails (manual fallback)?", "Medium", "An outage or error stops the service.", "Keep and test a manual process staff can switch to.", "SIMM 5305-F"], ["C13", "During deployment", "Human oversight", "Must a person approve important actions before they happen, with a clear escalation path for cases the agent can't handle?", "Medium", "Consequential actions happen with no checkpoint, or stuck cases go nowhere.", "Require approval for actions on the escalate list; name who receives escalations.", "WEF Readiness Framework (2026), human-in-the-loop or human-on-the-loop with explicit escalation paths; OWASP LLM Top 10, Excessive Agency"], ["C15", "During deployment", "Oversight records", "Is there a log of what the agent recommended or did and whether staff approved, changed or rejected it, with approval rates reviewed to spot rubber-stamping?", "High", "Decisions can't be audited, and overreliance goes unnoticed.", "Log each output and reviewer decision; report approval and override rates monthly.", "WEF Readiness Framework (2026), audit trails; risk of overreliance on automation"], ["C24", "During deployment", "Explainability", "Can users see why the agent produced an output (sources and reasoning), and can affected people reach a person for review? (Answer Yes if no one outside the team is affected.)", "High", "Staff can't check the agent, and affected people can't contest results.", "Show sources and rationale with each output; provide a path to human review.", "WEF Readiness Framework (2026), explainability features showing decision rationales; SB 896 (Gov. Code \u00a711549.66), contact with a human employee"], ["C17", "During deployment", "Logging", "Are all agent actions logged in a format the security team can review?", "Low", "Incidents can't be traced.", "Send agent action logs to the security team's log system.", "WEF Readiness Framework (2026), observability tools; SIMM 5305-F; SAM 5300"], ["C18", "During deployment", "Monitoring", "Are error rates, unusual behavior, drift and bias monitored on a regular schedule?", "Medium", "The agent drifts or runs wrong for months.", "Set thresholds and alerts; review a sample of outputs weekly.", "WEF Readiness Framework (2026), continuous monitoring for bias and behavioural drift; NIST AI RMF 1.0, Measure"], ["C19", "During deployment", "Kill switch", "Is there a kill switch that can stop the agent right away?", "Medium", "Harm continues while people search for a fix.", "Build and test a one-step shutdown that any owner can use.", "NIST AI RMF 1.0, Manage 2.4"], ["C20", "During deployment", "Reassessment", "Are re-scoring triggers defined (new model, new data, new scope, new law), with a full reassessment at least once a year?", "Medium", "Risk changes after launch without review.", "List the triggers, assign who checks them, and schedule an annual review.", "WEF Readiness Framework (2026), regular reassessment (at least annually); SIMM 5305-F"], ["C21", "After harm", "Error reporting", "Is there an easy way for staff and users to report errors?", "Low", "Errors stay hidden.", "Add a report-a-problem link or form inside the workflow.", "NIST AI RMF 1.0, Manage 4"], ["C22", "After harm", "Incident response", "Is there a written incident playbook, with an incident log and a tested way to roll back the agent's actions?", "Medium", "Mistakes can't be undone quickly, and the response is slow and unclear.", "Write the playbook (escalation, notification, restart criteria) and test rollback.", "WEF Readiness Framework (2026), rollback mechanisms for unintended actions; NIST AI RMF 1.0, Manage 2.4 and 4.3"], ["C25", "People and trust", "Workforce skills", "Are staff trained to check the agent's work, with refreshers so the skill doesn't fade?", "Medium", "Staff can't catch mistakes, and oversight weakens over time.", "Train users on the agent's limits; refresh regularly and rotate staff through manual work.", "WEF Readiness Framework (2026), AI literacy and skills development; EO N-6-26 (2026), workforce training; CalHR GenAI training"], ["C27", "People and trust", "Workforce engagement", "Were the workers who do this task consulted in the design, and is there a change management plan?", "Medium", "The design misses real work, and staff resist adoption.", "Hold design sessions with workers and their representatives; plan communication and support.", "WEF Readiness Framework (2026), internal resistance and change management; SEIU Local 1000 statement on EO N-6-26 (May 2026)"], ["C33", "People and trust", "Employee protections", "Is the agent kept out of staff discipline, evaluation and emotion monitoring? If it informs discipline, does a person independently confirm with written notice? (Answer Yes if the agent does none of these.)", "Low", "May violate SB 947 or AB 1883 and damages staff trust.", "Exclude these uses on the mandate (C5), or add human confirmation and written notice.", "SB 947, No Robo Bosses Act (effective July 1, 2027); AB 1883 (effective Jan. 1, 2027); Cal. Code Regs. tit. 2, \u00a7\u00a711008\u201311017.1"], ["C28", "People and trust", "Transparency", "If the agent communicates with the public about services or benefits, does each communication include a GenAI disclaimer and a way to reach a person? (Answer Yes if it does not communicate with the public.)", "Low", "People don't know AI was involved or can't reach a human.", "Add the disclaimer and human contact information to every public-facing output.", "SB 896 (Gov. Code \u00a711549.66); EO N-12-23"], ["C29", "People and trust", "Transparency", "Is the project reported for the statewide inventory of high-risk automated decision systems?", "High", "Oversight bodies and the public can't see the agent.", "Report the project to CDT for the inventory with a short description.", "AB 302 (Gov. Code \u00a711546.45.5)"]], "risks": [["Reliability", "Safety", ["ALWAYS"], "The agent gets the task wrong or invents facts."], ["Bias", "Safety", ["I1", "ZONE>=3"], "Outcomes are worse for some groups."], ["Misalignment", "Safety", ["F2"], "The agent chases the measure instead of the real goal."], ["Overreliance", "Safety", ["ALWAYS"], "Staff stop checking the agent's work."], ["Prompt injection", "Security", ["M3"], "Hidden instructions in content hijack the agent."], ["Data poisoning", "Security", ["M3"], "Bad content in sources changes the agent's behaviour."], ["Excess permissions", "Security", ["M4"], "Too much access lets errors or attacks go further."], ["Model drift", "Security", ["M5"], "A vendor update changes behaviour without review."], ["Cascading errors", "Systemic", ["M1"], "One mistake spreads across departments."], ["Skill loss", "Systemic", ["F2"], "Staff lose the skills to catch mistakes."], ["Trust and accountability", "Systemic", ["I1", "I2"], "No one can explain or answer for results."]], "themes": ["Govern", "Before deployment", "During deployment", "After harm", "People and trust"], "zones": ["Low", "Medium", "High", "Critical"], "matrix": [[1, 1, 2], [1, 2, 3], [2, 3, 4]], "verdict": {"Low": "Proceed with a light process. Good candidate for a fast pilot and an early win.", "Medium": "Proceed with targeted controls: testing, least privilege, approval for important actions, and monitoring.", "High": "Proceed only after full pre-deployment evaluation, meaningful human oversight, and an incident playbook.", "Critical": "Do not deploy as designed. Reduce the agent's freedom, narrow its reach, or remove sensitive access, then re-assess."}, "focus": {"Low": ["Standard SIMM 5305-F review and a short scope statement.", "Basic logging and an easy way to report errors.", "Fix and learn. Measure time saved."], "Medium": ["Realistic testing, red-teaming if it reads outside content, least privilege.", "Approval for important actions, error monitoring, re-scoring triggers.", "Incident log and quick rollback."], "High": ["Full evaluation including bias testing, clear owner, playbook and kill switch.", "Meaningful human oversight and tracking of approval and override rates.", "Formal incident reporting, notice to affected people, independent review before restart."], "Critical": ["Do not deploy as designed.", "Redesign: lower freedom, narrow reach, or remove sensitive access.", "Re-assess the redesigned project before any pilot."]}, "sample": [{"type": "Opportunity", "note": "From the team's opportunity map (Explore first). Illustrative Part A scoring by the PIL team from the workflow description; not CDT's assessment. Controls not assessed. Key assumptions: I1 Yes because the team rates the Dills Act impact as high (changes daily work of represented staff). F2 Yes because it chains steps between stages without approval for each one. M5 Unsure because no vendor or contract is chosen yet.", "profile": {"Project name": "O01. ServiceNow handoffs", "Department / agency": "CDT \u00b7 users: CDT and departmental staff", "Business capability": "Service request management", "Reach of capability": "Core", "What the agent does": "Carries approved information between request stages, flags missing inputs, predicts what is needed and requests parts. Human approval remains at consequential actions.", "Model / vendor": "Not yet chosen", "Assessor(s)": "PIL team, illustrative", "Date of assessment": "2026-12-01"}, "risk": {"I1": "Yes", "I2": "No", "I3": "Yes", "I4": "No", "F1": "Yes", "F2": "Yes", "M1": "Yes", "M2": "No", "M3": "Yes", "M4": "No", "M5": "Unsure"}, "controls": {"C1": "", "C34": "", "C3": "", "C4": "", "C5": "", "C6": "", "C30": "", "C31": "", "C32": "", "C35": "", "C36": "", "C37": "", "C7": "", "C8": "", "C9": "", "C10": "", "C12": "", "C13": "", "C15": "", "C24": "", "C17": "", "C18": "", "C19": "", "C20": "", "C21": "", "C22": "", "C25": "", "C27": "", "C33": "", "C28": "", "C29": ""}}, {"type": "Opportunity", "note": "From the team's opportunity map (Explore first). Illustrative Part A scoring by the PIL team from the workflow description; not CDT's assessment. Controls not assessed. Key assumptions: Suggests only: the account manager decides. I3 Yes because recommendations affect departments' services and costs. M5 Unsure (no vendor yet).", "profile": {"Project name": "O15. Customer and service intelligence", "Department / agency": "CDT \u00b7 users: Departments using CDT services", "Business capability": "Customer and account management", "Reach of capability": "Core", "What the agent does": "Brings together approved customer records, identifies a possible gap, explains the evidence, and prepares a recommendation for an account manager.", "Model / vendor": "Not yet chosen", "Assessor(s)": "PIL team, illustrative", "Date of assessment": "2026-12-01"}, "risk": {"I1": "No", "I2": "No", "I3": "Yes", "I4": "No", "F1": "No", "F2": "No", "M1": "Yes", "M2": "No", "M3": "No", "M4": "No", "M5": "Unsure"}, "controls": {"C1": "", "C34": "", "C3": "", "C4": "", "C5": "", "C6": "", "C30": "", "C31": "", "C32": "", "C35": "", "C36": "", "C37": "", "C7": "", "C8": "", "C9": "", "C10": "", "C12": "", "C13": "", "C15": "", "C24": "", "C17": "", "C18": "", "C19": "", "C20": "", "C21": "", "C22": "", "C25": "", "C27": "", "C33": "", "C28": "", "C29": ""}}, {"type": "Opportunity", "note": "From the team's opportunity map (Explore first). Illustrative Part A scoring by the PIL team from the workflow description; not CDT's assessment. Controls not assessed. Key assumptions: F1 Unsure because it is not yet clear whether the agent submits requests or only drafts them. M3 Yes because task descriptions come from other teams. M5 Unsure.", "profile": {"Project name": "O16. AI-service onboarding", "Department / agency": "CDT \u00b7 users: Teams adopting AI", "Business capability": "AI service intake", "Reach of capability": "Core", "What the agent does": "A team describes its task and needs; the agent compares them with approved options, prepares requests, identifies missing requirements, and tracks progress.", "Model / vendor": "Not yet chosen", "Assessor(s)": "PIL team, illustrative", "Date of assessment": "2026-12-01"}, "risk": {"I1": "No", "I2": "No", "I3": "Yes", "I4": "No", "F1": "Unsure", "F2": "No", "M1": "Yes", "M2": "No", "M3": "Yes", "M4": "No", "M5": "Unsure"}, "controls": {"C1": "", "C34": "", "C3": "", "C4": "", "C5": "", "C6": "", "C30": "", "C31": "", "C32": "", "C35": "", "C36": "", "C37": "", "C7": "", "C8": "", "C9": "", "C10": "", "C12": "", "C13": "", "C15": "", "C24": "", "C17": "", "C18": "", "C19": "", "C20": "", "C21": "", "C22": "", "C25": "", "C27": "", "C33": "", "C28": "", "C29": ""}}, {"type": "Opportunity", "note": "From the team's opportunity map (Explore first). Illustrative Part A scoring by the PIL team from the workflow description; not CDT's assessment. Controls not assessed. Key assumptions: Suggests only: the attorney decides. M3 and M4 Yes because it reads documents from outside parties and privileged legal material. M5 Unsure.", "profile": {"Project name": "O17. Legal review coordination", "Department / agency": "CDT \u00b7 users: CDT legal staff", "Business capability": "Legal support", "Reach of capability": "Distinct", "What the agent does": "Gathers documents, identifies missing attachments, links source material, prepares questions for an attorney, and tracks which documents have arrived.", "Model / vendor": "Not yet chosen", "Assessor(s)": "PIL team, illustrative", "Date of assessment": "2026-12-01"}, "risk": {"I1": "No", "I2": "No", "I3": "Yes", "I4": "No", "F1": "No", "F2": "No", "M1": "No", "M2": "No", "M3": "Yes", "M4": "Yes", "M5": "Unsure"}, "controls": {"C1": "", "C34": "", "C3": "", "C4": "", "C5": "", "C6": "", "C30": "", "C31": "", "C32": "", "C35": "", "C36": "", "C37": "", "C7": "", "C8": "", "C9": "", "C10": "", "C12": "", "C13": "", "C15": "", "C24": "", "C17": "", "C18": "", "C19": "", "C20": "", "C21": "", "C22": "", "C25": "", "C27": "", "C33": "", "C28": "", "C29": ""}}, {"type": "Opportunity", "note": "From the team's opportunity map (Foundation). Illustrative Part A scoring by the PIL team from the workflow description; not CDT's assessment. Controls not assessed. Key assumptions: Suggests only: a human finalizes corrections. M2 Yes because data-quality errors are easy to miss. M5 Unsure.", "profile": {"Project name": "O09. Catalog and relationship data", "Department / agency": "CDT \u00b7 users: Service owners and stewards", "Business capability": "Service catalog and records", "Reach of capability": "Core", "What the agent does": "Compares approved records, flags conflicting descriptions, identifies owners who may have changed roles, and prepares a correction request for human review.", "Model / vendor": "Not yet chosen", "Assessor(s)": "PIL team, illustrative", "Date of assessment": "2026-12-01"}, "risk": {"I1": "No", "I2": "No", "I3": "Yes", "I4": "No", "F1": "No", "F2": "No", "M1": "Yes", "M2": "Yes", "M3": "No", "M4": "No", "M5": "Unsure"}, "controls": {"C1": "", "C34": "", "C3": "", "C4": "", "C5": "", "C6": "", "C30": "", "C31": "", "C32": "", "C35": "", "C36": "", "C37": "", "C7": "", "C8": "", "C9": "", "C10": "", "C12": "", "C13": "", "C15": "", "C24": "", "C17": "", "C18": "", "C19": "", "C20": "", "C21": "", "C22": "", "C25": "", "C27": "", "C33": "", "C28": "", "C29": ""}}, {"type": "Opportunity", "note": "From the team's opportunity map (Validate). Illustrative Part A scoring by the PIL team from the workflow description; not CDT's assessment. Controls not assessed. Key assumptions: F1 Unsure because the draft may be created directly in the tracker. M3 Yes because requests come from other teams. M5 Unsure.", "profile": {"Project name": "O02. Work-item creation", "Department / agency": "CDT \u00b7 users: Development teams", "Business capability": "Application development", "Reach of capability": "Common", "What the agent does": "Reads an approved request, gathers related information, and prepares a draft work item with missing information and completion checks.", "Model / vendor": "Not yet chosen", "Assessor(s)": "PIL team, illustrative", "Date of assessment": "2026-12-01"}, "risk": {"I1": "No", "I2": "No", "I3": "No", "I4": "No", "F1": "Unsure", "F2": "No", "M1": "No", "M2": "No", "M3": "Yes", "M4": "No", "M5": "Unsure"}, "controls": {"C1": "", "C34": "", "C3": "", "C4": "", "C5": "", "C6": "", "C30": "", "C31": "", "C32": "", "C35": "", "C36": "", "C37": "", "C7": "", "C8": "", "C9": "", "C10": "", "C12": "", "C13": "", "C15": "", "C24": "", "C17": "", "C18": "", "C19": "", "C20": "", "C21": "", "C22": "", "C25": "", "C27": "", "C33": "", "C28": "", "C29": ""}}, {"type": "Opportunity", "note": "From the team's opportunity map (Validate). Illustrative Part A scoring by the PIL team from the workflow description; not CDT's assessment. Controls not assessed. Key assumptions: F1 Yes because it creates support cases. M3 Yes because log and error text can carry injected instructions. M5 Unsure.", "profile": {"Project name": "O03. Monitoring handoffs", "Department / agency": "CDT \u00b7 users: Service operations", "Business capability": "IT operations and support", "Reach of capability": "Core", "What the agent does": "Assembles error messages, affected services, related support cases and recent changes, and prepares a support case with links to the original records.", "Model / vendor": "Not yet chosen", "Assessor(s)": "PIL team, illustrative", "Date of assessment": "2026-12-01"}, "risk": {"I1": "No", "I2": "No", "I3": "Yes", "I4": "No", "F1": "Yes", "F2": "No", "M1": "Yes", "M2": "No", "M3": "Yes", "M4": "No", "M5": "Unsure"}, "controls": {"C1": "", "C34": "", "C3": "", "C4": "", "C5": "", "C6": "", "C30": "", "C31": "", "C32": "", "C35": "", "C36": "", "C37": "", "C7": "", "C8": "", "C9": "", "C10": "", "C12": "", "C13": "", "C15": "", "C24": "", "C17": "", "C18": "", "C19": "", "C20": "", "C21": "", "C22": "", "C25": "", "C27": "", "C33": "", "C28": "", "C29": ""}}, {"type": "Opportunity", "note": "From the team's opportunity map (Validate). Illustrative Part A scoring by the PIL team from the workflow description; not CDT's assessment. Controls not assessed. Key assumptions: Suggests only, yet I1 Yes because evidence about employee activity could feed discipline (SB 947, AB 1883). All amplifiers apply: federated across departments, subtle errors, untrusted logs, sensitive security data, vendor model.", "profile": {"Project name": "O04. Security evidence assembly", "Department / agency": "CDT \u00b7 users: OIS analysts", "Business capability": "Security operations", "Reach of capability": "Core", "What the agent does": "Assembles relevant records, connects related events, and prepares an account of what happened and when. An analyst decides what the evidence means and what to do.", "Model / vendor": "Not yet chosen", "Assessor(s)": "PIL team, illustrative", "Date of assessment": "2026-12-01"}, "risk": {"I1": "Yes", "I2": "No", "I3": "Yes", "I4": "No", "F1": "No", "F2": "No", "M1": "Yes", "M2": "Yes", "M3": "Yes", "M4": "Yes", "M5": "Unsure"}, "controls": {"C1": "", "C34": "", "C3": "", "C4": "", "C5": "", "C6": "", "C30": "", "C31": "", "C32": "", "C35": "", "C36": "", "C37": "", "C7": "", "C8": "", "C9": "", "C10": "", "C12": "", "C13": "", "C15": "", "C24": "", "C17": "", "C18": "", "C19": "", "C20": "", "C21": "", "C22": "", "C25": "", "C27": "", "C33": "", "C28": "", "C29": ""}}, {"type": "Opportunity", "note": "From the team's opportunity map (Validate). Illustrative Part A scoring by the PIL team from the workflow description; not CDT's assessment. Controls not assessed. Key assumptions: Suggests only. I3 Yes because it touches public money and contracts. M3 and M4 Yes because packages come from departments and vendors and may hold proprietary details. M5 Unsure.", "profile": {"Project name": "O05. Procurement package check", "Department / agency": "CDT \u00b7 users: Purchasing requesters and reviewers", "Business capability": "Procurement and contracting", "Reach of capability": "Core", "What the agent does": "Compares a purchase package with the current approved requirements, identifies missing documents or fields, and prepares questions for the person submitting it.", "Model / vendor": "Not yet chosen", "Assessor(s)": "PIL team, illustrative", "Date of assessment": "2026-12-01"}, "risk": {"I1": "No", "I2": "No", "I3": "Yes", "I4": "No", "F1": "No", "F2": "No", "M1": "Yes", "M2": "No", "M3": "Yes", "M4": "Yes", "M5": "Unsure"}, "controls": {"C1": "", "C34": "", "C3": "", "C4": "", "C5": "", "C6": "", "C30": "", "C31": "", "C32": "", "C35": "", "C36": "", "C37": "", "C7": "", "C8": "", "C9": "", "C10": "", "C12": "", "C13": "", "C15": "", "C24": "", "C17": "", "C18": "", "C19": "", "C20": "", "C21": "", "C22": "", "C25": "", "C27": "", "C33": "", "C28": "", "C29": ""}}, {"type": "Opportunity", "note": "From the team's opportunity map (Validate). Illustrative Part A scoring by the PIL team from the workflow description; not CDT's assessment. Controls not assessed. Key assumptions: Suggests only, and reports stay at the project level (not staff). M2 Yes because missed inconsistencies are hard to see. M3 Yes because reports come from departments and vendors. M5 Unsure.", "profile": {"Project name": "O06. Project oversight reporting", "Department / agency": "CDT \u00b7 users: Project reviewers", "Business capability": "Project oversight", "Reach of capability": "Core", "What the agent does": "Assembles expected reports, compares statements across documents, flags missing information, and prepares follow-up questions. Reviewers decide on project health.", "Model / vendor": "Not yet chosen", "Assessor(s)": "PIL team, illustrative", "Date of assessment": "2026-12-01"}, "risk": {"I1": "No", "I2": "No", "I3": "Yes", "I4": "No", "F1": "No", "F2": "No", "M1": "Yes", "M2": "Yes", "M3": "Yes", "M4": "No", "M5": "Unsure"}, "controls": {"C1": "", "C34": "", "C3": "", "C4": "", "C5": "", "C6": "", "C30": "", "C31": "", "C32": "", "C35": "", "C36": "", "C37": "", "C7": "", "C8": "", "C9": "", "C10": "", "C12": "", "C13": "", "C15": "", "C24": "", "C17": "", "C18": "", "C19": "", "C20": "", "C21": "", "C22": "", "C25": "", "C27": "", "C33": "", "C28": "", "C29": ""}}, {"type": "Opportunity", "note": "From the team's opportunity map (Validate). Illustrative Part A scoring by the PIL team from the workflow description; not CDT's assessment. Controls not assessed. Key assumptions: F1 Yes because it sends questions to people on its own, but these are not important actions, so F2 No. M3 Yes because questions are free text from any staff. M5 Unsure.", "profile": {"Project name": "O07. Policy inquiry routing", "Department / agency": "CDT \u00b7 users: Staff seeking IT guidance", "Business capability": "IT policy and guidance", "Reach of capability": "Core", "What the agent does": "Finds current approved guidance, shows the source, asks for missing context, sends unresolved questions to the right person, and tracks them until answered.", "Model / vendor": "Not yet chosen", "Assessor(s)": "PIL team, illustrative", "Date of assessment": "2026-12-01"}, "risk": {"I1": "No", "I2": "No", "I3": "No", "I4": "No", "F1": "Yes", "F2": "No", "M1": "Yes", "M2": "No", "M3": "Yes", "M4": "No", "M5": "Unsure"}, "controls": {"C1": "", "C34": "", "C3": "", "C4": "", "C5": "", "C6": "", "C30": "", "C31": "", "C32": "", "C35": "", "C36": "", "C37": "", "C7": "", "C8": "", "C9": "", "C10": "", "C12": "", "C13": "", "C15": "", "C24": "", "C17": "", "C18": "", "C19": "", "C20": "", "C21": "", "C22": "", "C25": "", "C27": "", "C33": "", "C28": "", "C29": ""}}, {"type": "Opportunity", "note": "From the team's opportunity map (Validate). Illustrative Part A scoring by the PIL team from the workflow description; not CDT's assessment. Controls not assessed. Key assumptions: F1 Yes because it sends follow-ups. I3 Yes because approvals cover official records. M2 Yes because a wrong-version review is easy to miss. M5 Unsure.", "profile": {"Project name": "O08. Document review coordination", "Department / agency": "CDT \u00b7 users: Document owners", "Business capability": "Document and records management", "Reach of capability": "Common", "What the agent does": "Identifies the version awaiting review, tracks approvals, prepares the review package, and follows up on missing responses.", "Model / vendor": "Not yet chosen", "Assessor(s)": "PIL team, illustrative", "Date of assessment": "2026-12-01"}, "risk": {"I1": "No", "I2": "No", "I3": "Yes", "I4": "No", "F1": "Yes", "F2": "No", "M1": "No", "M2": "Yes", "M3": "No", "M4": "No", "M5": "Unsure"}, "controls": {"C1": "", "C34": "", "C3": "", "C4": "", "C5": "", "C6": "", "C30": "", "C31": "", "C32": "", "C35": "", "C36": "", "C37": "", "C7": "", "C8": "", "C9": "", "C10": "", "C12": "", "C13": "", "C15": "", "C24": "", "C17": "", "C18": "", "C19": "", "C20": "", "C21": "", "C22": "", "C25": "", "C27": "", "C33": "", "C28": "", "C29": ""}}, {"type": "Opportunity", "note": "From the team's opportunity map (Validate). Illustrative Part A scoring by the PIL team from the workflow description; not CDT's assessment. Controls not assessed. Key assumptions: I1 Yes because the team rates it closest to employment decisions (ADS regulations). M4 Yes because it handles employee personal information. M5 Unsure.", "profile": {"Project name": "O10. Employee onboarding", "Department / agency": "CDT \u00b7 users: HR and internal support", "Business capability": "Human resources", "Reach of capability": "Common", "What the agent does": "Tracks a manager-approved checklist, prepares service requests, identifies missing approvals, and follows up with responsible teams.", "Model / vendor": "Not yet chosen", "Assessor(s)": "PIL team, illustrative", "Date of assessment": "2026-12-01"}, "risk": {"I1": "Yes", "I2": "No", "I3": "No", "I4": "No", "F1": "Yes", "F2": "No", "M1": "No", "M2": "No", "M3": "No", "M4": "Yes", "M5": "Unsure"}, "controls": {"C1": "", "C34": "", "C3": "", "C4": "", "C5": "", "C6": "", "C30": "", "C31": "", "C32": "", "C35": "", "C36": "", "C37": "", "C7": "", "C8": "", "C9": "", "C10": "", "C12": "", "C13": "", "C15": "", "C24": "", "C17": "", "C18": "", "C19": "", "C20": "", "C21": "", "C22": "", "C25": "", "C27": "", "C33": "", "C28": "", "C29": ""}}, {"type": "Opportunity", "note": "From the team's opportunity map (Validate). Illustrative Part A scoring by the PIL team from the workflow description; not CDT's assessment. Controls not assessed. Key assumptions: I1 Unsure because results could feed staff evaluations (ADS regulations, SB 947) unless analysis is limited to customer feedback. F1 Yes because it contacts service owners. M5 Unsure.", "profile": {"Project name": "O11. Service-quality follow-up", "Department / agency": "CDT \u00b7 users: Service and account teams", "Business capability": "Service management", "Reach of capability": "Core", "What the agent does": "Gathers agreed measures, identifies missing explanations, asks service owners to investigate exceptions, and prepares a report for review.", "Model / vendor": "Not yet chosen", "Assessor(s)": "PIL team, illustrative", "Date of assessment": "2026-12-01"}, "risk": {"I1": "Unsure", "I2": "No", "I3": "Yes", "I4": "No", "F1": "Yes", "F2": "No", "M1": "Yes", "M2": "Yes", "M3": "Yes", "M4": "No", "M5": "Unsure"}, "controls": {"C1": "", "C34": "", "C3": "", "C4": "", "C5": "", "C6": "", "C30": "", "C31": "", "C32": "", "C35": "", "C36": "", "C37": "", "C7": "", "C8": "", "C9": "", "C10": "", "C12": "", "C13": "", "C15": "", "C24": "", "C17": "", "C18": "", "C19": "", "C20": "", "C21": "", "C22": "", "C25": "", "C27": "", "C33": "", "C28": "", "C29": ""}}, {"type": "Opportunity", "note": "From the team's opportunity map (Validate). Illustrative Part A scoring by the PIL team from the workflow description; not CDT's assessment. Controls not assessed. Key assumptions: Suggests only. I3 Yes because it involves public money. M2 Yes because billing errors can stay hidden. M5 Unsure.", "profile": {"Project name": "O12. Billing exceptions", "Department / agency": "CDT \u00b7 users: Finance and account teams", "Business capability": "Billing and cost recovery", "Reach of capability": "Core", "What the agent does": "Helps prepare investigations when service records, usage records and bills do not appear to match.", "Model / vendor": "Not yet chosen", "Assessor(s)": "PIL team, illustrative", "Date of assessment": "2026-12-01"}, "risk": {"I1": "No", "I2": "No", "I3": "Yes", "I4": "No", "F1": "No", "F2": "No", "M1": "Yes", "M2": "Yes", "M3": "No", "M4": "No", "M5": "Unsure"}, "controls": {"C1": "", "C34": "", "C3": "", "C4": "", "C5": "", "C6": "", "C30": "", "C31": "", "C32": "", "C35": "", "C36": "", "C37": "", "C7": "", "C8": "", "C9": "", "C10": "", "C12": "", "C13": "", "C15": "", "C24": "", "C17": "", "C18": "", "C19": "", "C20": "", "C21": "", "C22": "", "C25": "", "C27": "", "C33": "", "C28": "", "C29": ""}}, {"type": "Opportunity", "note": "From the team's opportunity map (Validate). Illustrative Part A scoring by the PIL team from the workflow description; not CDT's assessment. Controls not assessed. Key assumptions: F2 Yes because it chains several steps (check, create, route) without approval for each. M2 Yes because missed accessibility issues are hard to see. M5 Unsure.", "profile": {"Project name": "O13. Accessibility review", "Department / agency": "CDT \u00b7 users: Digital service teams", "Business capability": "Digital services and accessibility", "Reach of capability": "Core", "What the agent does": "Sends documents through approved checking tools, collects findings, creates correction tasks, routes them to a specialist, and tracks review.", "Model / vendor": "Not yet chosen", "Assessor(s)": "PIL team, illustrative", "Date of assessment": "2026-12-01"}, "risk": {"I1": "No", "I2": "No", "I3": "Yes", "I4": "No", "F1": "Yes", "F2": "Yes", "M1": "Yes", "M2": "Yes", "M3": "Yes", "M4": "No", "M5": "Unsure"}, "controls": {"C1": "", "C34": "", "C3": "", "C4": "", "C5": "", "C6": "", "C30": "", "C31": "", "C32": "", "C35": "", "C36": "", "C37": "", "C7": "", "C8": "", "C9": "", "C10": "", "C12": "", "C13": "", "C15": "", "C24": "", "C17": "", "C18": "", "C19": "", "C20": "", "C21": "", "C22": "", "C25": "", "C27": "", "C33": "", "C28": "", "C29": ""}}, {"type": "Opportunity", "note": "From the team's opportunity map (Validate). Illustrative Part A scoring by the PIL team from the workflow description; not CDT's assessment. Controls not assessed. Key assumptions: Suggests only: reviewers decide. M3 Yes because submissions come from departments. M5 Unsure.", "profile": {"Project name": "O14. Architecture-review preparation", "Department / agency": "CDT \u00b7 users: Architecture reviewers", "Business capability": "Enterprise architecture", "Reach of capability": "Core", "What the agent does": "Checks whether a submission has the necessary information, gathers relevant standards, and prepares questions about unclear connections or missing details.", "Model / vendor": "Not yet chosen", "Assessor(s)": "PIL team, illustrative", "Date of assessment": "2026-12-01"}, "risk": {"I1": "No", "I2": "No", "I3": "Yes", "I4": "No", "F1": "No", "F2": "No", "M1": "Yes", "M2": "No", "M3": "Yes", "M4": "No", "M5": "Unsure"}, "controls": {"C1": "", "C34": "", "C3": "", "C4": "", "C5": "", "C6": "", "C30": "", "C31": "", "C32": "", "C35": "", "C36": "", "C37": "", "C7": "", "C8": "", "C9": "", "C10": "", "C12": "", "C13": "", "C15": "", "C24": "", "C17": "", "C18": "", "C19": "", "C20": "", "C21": "", "C22": "", "C25": "", "C27": "", "C33": "", "C28": "", "C29": ""}}, {"type": "Hypothetical", "note": "Hypothetical project with invented control answers, to show how Part B works.", "profile": {"Project name": "H1. IT ticket triage agent", "Department / agency": "CDT service desk (hypothetical)", "Business capability": "IT service management", "Reach of capability": "Common", "What the agent does": "Reads help-desk tickets, sorts them, routes them to the right team, and closes clear duplicates on its own.", "Model / vendor": "Commercial LLM (hypothetical)", "Assessor(s)": "PIL team (example)", "Date of assessment": "2026-11-10"}, "risk": {"I1": "No", "I2": "No", "I3": "No", "I4": "No", "F1": "Yes", "F2": "Yes", "M1": "No", "M2": "No", "M3": "Yes", "M4": "No", "M5": "No"}, "controls": {"C1": "Yes", "C34": "No", "C3": "No", "C4": "No", "C5": "Yes", "C6": "Yes", "C30": "Yes", "C31": "Unsure", "C32": "Yes", "C35": "No", "C36": "Yes", "C37": "No", "C7": "Yes", "C8": "Unsure", "C9": "No", "C10": "Yes", "C12": "Yes", "C13": "No", "C15": "No", "C24": "No", "C17": "Yes", "C18": "No", "C19": "Yes", "C20": "No", "C21": "Yes", "C22": "Yes", "C25": "Yes", "C27": "No", "C33": "No", "C28": "No", "C29": "No"}}], "templateVersion": "V2"};
+const ZONES = BANK.zones, MATRIX = BANK.matrix;
+const IMPACT = ['Low','Medium','High'];
+const FREE = ['Level 1: Suggests','Level 2: Acts with approval','Level 3: Acts on its own'];
+const AMP = BANK.risk.filter(r=>r[0][0]==='M');
+const AMP_SHORT = {M1:'Wide reach',M2:'Low observability',M3:'Untrusted input',M4:'Sensitive access',M5:'Outside change'};
+const ZCOL = {Low:'#4caf6a',Medium:'#e0b100',High:'#e07b39',Critical:'#c62828'};
+let PROJECTS = [];
+
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = v => { const s=String(v==null?'':v).trim().toLowerCase(); return s==='yes'?'Yes':s==='no'?'No':s==='unsure'?'Unsure':''; };
+
+function assess(p){
+  const R=p.risk, K=p.controls;
+  const pres = id => (R[id]==='Yes'||R[id]==='Unsure')?1:0;
+  const imp = (pres('I1')||pres('I2'))?3:((pres('I3')||pres('I4'))?2:1);
+  const fr = pres('F2')?3:(pres('F1')?2:1);
+  const MX = p.matrix || MATRIX;
+  const startN = MX[imp-1][fr-1];
+  const amps = AMP.map(a=>a[0]).filter(id=>pres(id));
+  const up = amps.length>=4?2:(amps.length>=2?1:0);
+  const finalN = Math.min(4,startN+up);
+  const final = ZONES[finalN-1];
+  const reqN = {Low:1,Medium:2,High:3};
+  const DEFS = p.defs || BANK.controls;
+  const ctrls = DEFS.map(c=>{
+    const [id,theme,dim,q,req,weak,act,ref]=c;
+    const ans=K[id]||''; const required = finalN>=(reqN[req]||1);
+    let status = required ? (ans==='Yes'?'In place':(ans===''?'Not answered':'GAP')) : (ans==='Yes'?'In place (extra)':'Not required yet');
+    return {id,theme,dim,q,req,weak,act,ref,ans,required,status};
+  });
+  const req = ctrls.filter(c=>c.required);
+  const inPlace = req.filter(c=>c.status==='In place').length;
+  const gaps = req.filter(c=>c.status==='GAP');
+  const na = req.filter(c=>c.status==='Not answered').length;
+  const trig = t => t==='ALWAYS' ? true : (t.startsWith('ZONE>=') ? finalN>=Number(t.slice(6)) : !!pres(t));
+  const risks = BANK.risks.filter(r=>r[2].some(trig)).map(r=>r[0]);
+  const riskAnswered = BANK.risk.filter(r=>R[r[0]]).length;
+  const ctrlAnswered = DEFS.filter(c=>K[c[0]]).length;
+  return {imp,fr,start:ZONES[startN-1],startN,amps,up,finalN,final,ctrls,reqCount:req.length,inPlace,gaps,na,
+          readiness: req.length? inPlace/req.length : 0, risks, complete: riskAnswered===BANK.risk.length, riskAnswered, assessed: ctrlAnswered>0, reqList:req, verdict:(p.verdicts&&p.verdicts[finalN-1])||BANK.verdict[final], nDefs:DEFS.length};
+}
+
+function parseWorkbook(wb, fname){
+  const need=['Project Profile','Risk Profile','Controls'];
+  for(const n of need) if(!wb.Sheets[n]) throw new Error(`${fname}: sheet "${n}" not found.`);
+  const rows = n => XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''});
+  const prof={};
+  rows('Project Profile').forEach(r=>{ if(r[0]&&String(r[0]).trim()!=='Field') prof[String(r[0]).trim()]=r[1]; });
+  const readQ = n => {
+    const rr=rows(n); let h=-1;
+    for(let i=0;i<rr.length;i++){ if(rr[i].some(c=>String(c).trim()==='Q ID')){h=i;break;} }
+    if(h<0) throw new Error(`${fname}: no "Q ID" header in ${n}.`);
+    const qi=rr[h].findIndex(c=>String(c).trim()==='Q ID');
+    const ai=rr[h].findIndex(c=>String(c).trim().toLowerCase().startsWith('answer'));
+    const out={};
+    for(let i=h+1;i<rr.length;i++){ const id=String(rr[i][qi]).trim(); if(id) out[id]=norm(rr[i][ai]); }
+    return out;
+  };
+  const name = String(prof['Project name']||'').trim() || fname.replace(/\.xlsx$/i,'');
+  prof['Project name']=name;
+  // Control definitions come from the workbook itself, so edits to questions flow through.
+  let defs=null;
+  { const rr=rows('Controls'); let h=-1;
+    for(let i=0;i<rr.length;i++){ if(rr[i].some(c=>String(c).trim()==='Q ID')){h=i;break;} }
+    const col = re => rr[h].findIndex(c=>re.test(String(c).trim()));
+    const ci={id:col(/^Q ID$/i),theme:col(/^Theme$/i),dim:col(/^Dimension$/i),q:col(/^Question$/i),req:col(/^Required from/i),weak:col(/^Weakness/i),act:col(/^Suggested action/i),ref:col(/^Reference/i)};
+    if(ci.id>=0&&ci.theme>=0&&ci.q>=0&&ci.req>=0){
+      defs=[];
+      for(let i=h+1;i<rr.length;i++){ const id=String(rr[i][ci.id]).trim(); if(!id) continue;
+        const req=String(rr[i][ci.req]).trim(); const reqOk=['Low','Medium','High'].includes(req);
+        if(!reqOk) warnings.push(`${fname}: control ${id} has "Required from zone" = "${req||'(blank)'}". Treated as Low.`);
+        const g=k=>ci[k]>=0?String(rr[i][ci[k]]||'').trim():'';
+        defs.push([id,g('theme'),g('dim'),g('q'),reqOk?req:'Low',g('weak'),g('act'),g('ref')]); }
+      if(!defs.length) defs=null;
+    } }
+  // Matrix and zone advice from the Lists sheet, when present.
+  let matrix=null, verdicts=null;
+  if(wb.Sheets['Lists']){ const L=XLSX.utils.sheet_to_json(wb.Sheets['Lists'],{header:1,defval:''});
+    const m=[1,2,3].map(r=>[4,5,6].map(c=>Number((L[r]||[])[c])));
+    if(m.flat().every(v=>v>=1&&v<=4)) matrix=m;
+    const v=[0,1,2,3].map(r=>String((L[r]||[])[3]||'').trim()); if(v.every(x=>x)) verdicts=v; }
+  return {profile:prof, risk:readQ('Risk Profile'), controls:readQ('Controls'), defs, matrix, verdicts, source:fname};
+}
+
+function addProjects(list){
+  list.forEach(p=>{ p.a=assess(p); const i=PROJECTS.findIndex(x=>x.profile['Project name']===p.profile['Project name']); if(i>=0) PROJECTS[i]=p; else PROJECTS.push(p); });
+  render();
+}
+
+let warnings=[];
+async function handleFiles(files){
+  const errs=[]; const got=[]; warnings=[];
+  if(typeof XLSX==='undefined'){ showErr(['The spreadsheet reader could not load. Please check your internet connection and reload the page.']); return; }
+  for(const f of files){
+    try{ const buf=await f.arrayBuffer(); got.push(parseWorkbook(XLSX.read(buf,{type:'array'}),f.name)); }
+    catch(e){ errs.push(e.message||String(e)); }
+  }
+  showErr(errs.concat(warnings));
+  if(got.length) addProjects(got);
+}
+function showErr(errs){ document.getElementById('errors').innerHTML = errs.length? `<div class="err">${errs.map(esc).join('<br>')}</div>`:''; }
+
+const shortName = p => p.profile['Project name'];
+const pill = z => `<span class="pill z-${z}">${z}</span>`;
+const TB={'Opportunity':['#e6f4ea','#1e5b2e','Opportunity map'],'Real use case':['#e3f0ff','#174a8b','Real use case'],'Scenario':['#f1e8ff','#5b2d91','Scenario'],'Hypothetical':['#eef1f5','#4a5568','Hypothetical']};
+const typeBadge = p => p.type&&TB[p.type]?` <span class="pill" style="background:${TB[p.type][0]};color:${TB[p.type][1]}">${TB[p.type][2]}</span>`:'';
+const pct = v => Math.round(v*100)+'%';
+
+function render(){
+  const has = PROJECTS.length>0;
+  document.getElementById('dash').classList.toggle('hidden',!has);
+  document.getElementById('upload').classList.toggle('hidden',has);
+  if(!has) return;
+  PROJECTS.sort((a,b)=>b.a.finalN-a.a.finalN || shortName(a).localeCompare(shortName(b)));
+  const P=PROJECTS;
+  document.getElementById('info').textContent = `${P.length} project${P.length>1?'s':''} loaded`;
+  // KPIs
+  const cnt = z => P.filter(p=>p.a.final===z).length;
+  const PA = P.filter(p=>p.a.assessed);
+  const totalGaps = PA.reduce((s,p)=>s+p.a.gaps.length,0);
+  const avgReady = PA.length? PA.reduce((s,p)=>s+p.a.readiness,0)/PA.length : null;
+  document.getElementById('kpis').innerHTML = [
+    ['Projects assessed',P.length,''],['Critical',cnt('Critical'),'z-Critical'],['High',cnt('High'),'z-High'],['Medium',cnt('Medium'),'z-Medium'],['Low',cnt('Low'),'z-Low'],
+    ['Open control gaps'+(PA.length<P.length?` (${PA.length} with controls assessed)`:''),PA.length?totalGaps:'–',''],['Average readiness',avgReady===null?'–':pct(avgReady),'']
+  ].map(([l,v,c])=>`<div class="kpi ${c}"><div class="v">${v}</div><div class="l" style="${c?'color:inherit;opacity:.85':''}">${l}</div></div>`).join('');
+  // Matrix
+  let m=`<div></div>`+FREE.map(f=>`<div class="ch">${f}</div>`).join('');
+  [3,2,1].forEach(imp=>{
+    m+=`<div class="rh">Impact: ${IMPACT[imp-1]}</div>`;
+    [1,2,3].forEach(fr=>{
+      const z=ZONES[MATRIX[imp-1][fr-1]-1];
+      const here=P.filter(p=>p.a.imp===imp&&p.a.fr===fr);
+      m+=`<div class="cell z-${z}"><div class="zl">${z}</div>${here.map(p=>`<span class="chip" style="border-left-color:${ZCOL[p.a.final]}" data-n="${esc(shortName(p))}"><b>${esc(shortName(p))}</b><br>Final: ${p.a.final}${p.a.up?` ▲${p.a.up}`:''}</span>`).join('')}</div>`;
+    });
+  });
+  const mx=document.getElementById('matrix'); mx.innerHTML=m;
+  mx.querySelectorAll('.chip').forEach(c=>c.onclick=()=>showDetail(c.dataset.n,true));
+  // Summary
+  document.getElementById('summary').innerHTML = `<tr><th>Project</th><th>Department</th><th>Reach</th><th>Impact</th><th>Freedom</th><th>Amplifiers</th><th>Start</th><th>Final</th><th>Readiness</th><th>Gaps</th></tr>`+
+   P.map(p=>`<tr class="click" data-n="${esc(shortName(p))}"><td><b>${esc(shortName(p))}</b>${typeBadge(p)}${p.a.complete?'':' <span class="pill" style="background:#fdecea;color:#8a1c1c">incomplete</span>'}</td><td>${esc(p.profile['Department / agency'])}</td><td>${esc(p.profile['Reach of capability'])}</td><td>${IMPACT[p.a.imp-1]}</td><td>Level ${p.a.fr}</td><td>${p.a.amps.length}</td><td>${pill(p.a.start)}</td><td>${pill(p.a.final)}</td><td>${p.a.assessed?pct(p.a.readiness):'<span style="color:var(--muted)">Not assessed</span>'}</td><td>${p.a.assessed?p.a.gaps.length:'–'}</td></tr>`).join('');
+  document.querySelectorAll('#summary tr.click').forEach(r=>r.onclick=()=>showDetail(r.dataset.n,true));
+  // Amplifiers
+  document.getElementById('amps').innerHTML = `<tr><th>Project</th>${AMP.map(a=>`<th>${AMP_SHORT[a[0]]}</th>`).join('')}<th>Uplift</th></tr>`+
+   P.map(p=>`<tr><td>${esc(shortName(p))}</td>${AMP.map(a=>{const on=p.a.amps.includes(a[0]);return `<td class="c ${on?'on':'off'}">${on?'Yes':'·'}</td>`}).join('')}<td class="c">${p.a.up?'+'+p.a.up:'0'}</td></tr>`).join('');
+  // Risks
+  const RN=BANK.risks.map(r=>r[0]);
+  document.getElementById('risks').innerHTML = `<tr><th>Risk</th>${P.map(p=>`<th title="${esc(shortName(p))}">${esc(shortName(p).split('.')[0])}</th>`).join('')}</tr>`+
+   RN.map((r,i)=>`<tr><td>${r} <span style="color:var(--muted);font-size:11px">${BANK.risks[i][1]}</span></td>${P.map(p=>{const on=p.a.risks.includes(r);return `<td class="c ${on?'on':'off'}">${on?'●':'·'}</td>`}).join('')}</tr>`).join('');
+  // Readiness bars
+  document.getElementById('ready').innerHTML = `<tr><th>Project</th><th>Final zone</th><th>Required</th><th style="min-width:200px">Status of required controls</th><th>Readiness</th></tr>`+
+   P.map(p=>{const t=p.a.reqCount||1;if(!p.a.assessed)return `<tr><td>${esc(shortName(p))}</td><td>${pill(p.a.final)}</td><td>${p.a.reqCount}</td><td colspan="2" style="color:var(--muted)">Controls not assessed. The zone would require ${p.a.reqCount} controls.</td></tr>`;return `<tr><td>${esc(shortName(p))}</td><td>${pill(p.a.final)}</td><td>${p.a.reqCount}</td><td><div class="bar"><span class="b-ok" style="width:${p.a.inPlace/t*100}%"></span><span class="b-gap" style="width:${p.a.gaps.length/t*100}%"></span><span class="b-na" style="width:${p.a.na/t*100}%"></span></div></td><td>${pct(p.a.readiness)}</td></tr>`}).join('');
+  // Theme table
+  const heat = v => v===null?'#f4f6f9':(v>=0.8?'#C6EFCE':v>=0.5?'#FFEB9C':'#F8CBAD');
+  const THEMES=[...new Set(BANK.themes.concat(...PA.map(p=>p.a.ctrls.map(c=>c.theme))))].filter(Boolean);
+  document.getElementById('themes').innerHTML = !PA.length?'<tr><td>No project has controls assessed yet.</td></tr>':`<tr><th>Theme</th>${PA.map(p=>`<th title="${esc(shortName(p))}">${esc(shortName(p).split('.')[0])}</th>`).join('')}</tr>`+
+   THEMES.map(th=>`<tr><td>${th}</td>${PA.map(p=>{const req=p.a.ctrls.filter(c=>c.theme===th&&c.required);const ok=req.filter(c=>c.status==='In place').length;const v=req.length?ok/req.length:null;return `<td class="c" style="background:${heat(v)}">${v===null?'n/a':pct(v)}</td>`}).join('')}</tr>`).join('');
+  // Top gaps
+  const gc={};
+  PA.forEach(p=>p.a.ctrls.filter(c=>c.required).forEach(c=>{gc[c.id]=gc[c.id]||{c,req:0,gap:0,who:[]};gc[c.id].req++; if(c.status==='GAP'){gc[c.id].gap++;gc[c.id].who.push(shortName(p).split('.')[0]);}}));
+  const tg=Object.values(gc).filter(x=>x.gap>0).sort((a,b)=>b.gap/b.req-a.gap/a.req||b.gap-a.gap).slice(0,8);
+  document.getElementById('topgaps').innerHTML = `<tr><th>Control</th><th>Theme</th><th>Missing in</th><th>Projects</th><th>Suggested action</th></tr>`+
+   (tg.length?tg.map(x=>`<tr><td><b>${x.c.id}</b> ${esc(x.c.q)}</td><td>${x.c.theme}</td><td>${x.gap} of ${x.req}</td><td>${x.who.join(', ')}</td><td>${esc(x.c.act)}</td></tr>`).join(''):'<tr><td colspan="5">No gaps among required controls.</td></tr>');
+  // Recommendations
+  const recs=[];
+  const isReal=p=>p.type==='Real use case';
+  const realHi=P.filter(p=>isReal(p)&&(p.a.final==='Critical'||p.a.final==='High'));
+  if(realHi.length) recs.push(`<b>Discuss with the owners first:</b> ${realHi.map(p=>`${esc(shortName(p))} (${p.a.final})`).join('; ')}. These real use cases score High or Critical from public information alone. The next step is a conversation, not a verdict: confirm whether the controls for that level are already in place, or whether the tool is stricter than it should be.`);
+  const crit=P.filter(p=>p.a.final==='Critical'&&!isReal(p));
+  if(crit.length) recs.push(`<b>Redesign before deployment:</b> ${crit.map(p=>esc(shortName(p))).join('; ')}. These projects should not go ahead as designed. Lowering the agent's freedom (for example, requiring approval for each action), narrowing its reach, or removing sensitive access usually brings a project down at least one zone.`);
+  const high=P.filter(p=>p.a.final==='High'&&!isReal(p));
+  if(high.length) recs.push(`<b>Proceed only with full safeguards:</b> ${high.map(p=>`${esc(shortName(p))}${p.a.assessed?` (${pct(p.a.readiness)} ready)`:''}`).join('; ')}. Close the High-zone gaps first, especially human oversight, bias testing, and the incident playbook.`);
+  const quick=PA.filter(p=>(p.a.final==='Low'||p.a.final==='Medium')&&p.a.readiness>=0.6);
+  if(quick.length) recs.push(`<b>Candidates for early wins:</b> ${quick.map(p=>`${esc(shortName(p))} (${p.a.final}, ${pct(p.a.readiness)} ready)`).join('; ')}. Lower-risk projects with most required controls in place are good pilots. Collect baseline data so the value can be shown.`);
+  if(tg.length) recs.push(`<b>Fix shared gaps once:</b> the most common gap is "${esc(tg[0].c.q)}" (${tg[0].gap} of ${tg[0].req} projects). A statewide template or service for this control would help several projects at the same time.`);
+  const ampCount={}; P.forEach(p=>p.a.amps.forEach(a=>ampCount[a]=(ampCount[a]||0)+1));
+  const topAmp=Object.entries(ampCount).sort((a,b)=>b[1]-a[1])[0];
+  if(topAmp) recs.push(`<b>Watch the most common amplifier:</b> "${AMP_SHORT[topAmp[0]]}" appears in ${topAmp[1]} of ${P.length} projects. ${topAmp[0]==='M3'?'Shared prompt injection testing and guidance on separating outside content would reduce risk across the portfolio.':topAmp[0]==='M1'?'Roll out shared, statewide agents in one department first.':topAmp[0]==='M5'?'Ask vendors to notify the state before model updates and re-test after each one.':topAmp[0]==='M4'?'Review agent permissions and apply least privilege across projects.':'Set up monitoring that can catch slow, hidden errors.'}`);
+  const ill=P.filter(p=>p.type==='Real use case');
+  if(ill.length) recs.push(`<b>Use the real use cases to calibrate:</b> ${ill.length} California use cases are scored here from public information only. Ask CDT to rate the same cases. Where CDT\'s judgment differs from the tool, adjust the questions or the rule. These scores are not CDT\'s assessment.`);
+  const opp=P.filter(p=>p.type==='Opportunity');
+  if(opp.length) recs.push(`<b>Use the opportunity map to calibrate:</b> ${opp.length} opportunities are scored here by the team from their workflow descriptions. Ask CDT to review the answers for the ones marked "Explore first". Where CDT\'s judgment differs, adjust the answers first, then the rules.`);
+  const m5=P.filter(p=>p.risk&&(p.risk.M5==='Yes'||p.risk.M5==='Unsure')).map(p=>({p,alt:assess({...p,risk:{...p.risk,M5:'No'}})})).filter(x=>x.alt.finalN<x.p.a.finalN);
+  if(m5.length) recs.push(`<b>What-if, vendor model changes:</b> if contracts pinned the model version and required notice before changes (M5 = No), ${m5.length} project(s) would drop one level: ${m5.map(x=>`${esc(shortName(x.p).split('.')[0])} (${x.p.a.final} → ${x.alt.final})`).join(', ')}. One statewide contract clause could lower risk across the portfolio.`);
+  const nca=P.filter(p=>!p.a.assessed);
+  if(nca.length) recs.push(`<b>Controls not yet assessed:</b> ${nca.length} project(s). Ask each project owner to complete Part B so gaps can be measured.`);
+  const inc=P.filter(p=>!p.a.complete);
+  if(inc.length) recs.push(`<b>Incomplete assessments:</b> ${inc.map(p=>esc(shortName(p))).join('; ')}. Unanswered risk questions are treated as "No", so these results may understate the risk.`);
+  document.getElementById('recs').innerHTML = recs.map(r=>`<div class="rec">${r}</div>`).join('');
+  // Picker
+  const pick=document.getElementById('pick');
+  const cur=pick.value;
+  pick.innerHTML=P.map(p=>`<option>${esc(shortName(p))}</option>`).join('');
+  if(cur && P.some(p=>shortName(p)===cur)) pick.value=cur;
+  showDetail(pick.value,false);
+}
+
+function showDetail(name,scroll){
+  const p=PROJECTS.find(x=>shortName(x)===name); if(!p) return;
+  document.getElementById('pick').value=name;
+  const a=p.a;
+  const riskInfo=Object.fromEntries(BANK.risks.map(r=>[r[0],r]));
+  const gapsByTheme={}; a.gaps.forEach(g=>{(gapsByTheme[g.theme]=gapsByTheme[g.theme]||[]).push(g);});
+  const zOrder={High:0,Medium:1,Low:2};
+  let html=`<div class="verdict z-${a.final}"><h3>${esc(name)}: ${a.final} risk${p.type==='Real use case'?' (illustrative)':''}</h3><div>${p.type==='Real use case'?'If CDT and the owner confirm this level: ':''}${esc(a.verdict)}</div></div>`;
+  if(p.note) html+=`<div class="rec" style="background:#fff7e0">${esc(p.note)}</div>`;
+  html+=`<p style="margin:6px 0">${esc(p.profile['What the agent does']||'')}</p>`;
+  html+=`<p class="sub">${esc(p.profile['Department / agency']||'')} · ${esc(p.profile['Business capability']||'')} · Reach: ${esc(p.profile['Reach of capability']||'n/a')} · ${esc(p.profile['Model / vendor']||'')}</p>`;
+  html+=`<div class="path"><span class="step">Impact: <b>${IMPACT[a.imp-1]}</b></span><span class="arr">×</span><span class="step">Freedom: <b>${FREE[a.fr-1]}</b></span><span class="arr">→</span>${pill(a.start)}<span class="arr">+ ${a.amps.length} amplifier${a.amps.length===1?'':'s'} (${a.amps.map(x=>AMP_SHORT[x]).join(', ')||'none'})</span><span class="arr">→</span>${pill(a.final)}</div>`;
+  html+=`<div class="grid2" style="margin-top:12px"><div><h3 style="font-size:15px;color:var(--navy)">Risks to watch</h3>`+
+    a.risks.map(r=>`<div class="risk"><div class="fam">${riskInfo[r][1]}</div><b>${r}</b>: ${esc(riskInfo[r][3])}</div>`).join('')+
+    `<h3 style="font-size:15px;color:var(--navy);margin-top:14px">Focus for the ${a.final} zone</h3>`+
+    ['Before deployment','During deployment','After harm'].map((l,i)=>`<div class="rec"><b>${l}:</b> ${esc(BANK.focus[a.final][i])}</div>`).join('')+
+    `</div><div>`+(!a.assessed? `<h3 style="font-size:15px;color:var(--navy)">Controls this zone requires (${a.reqCount})</h3><p class="sub">Part B has not been answered for this project. These are the controls the project owner should confirm.</p>`+[...new Set(a.ctrls.map(c=>c.theme))].map(t=>{const L=a.reqList.filter(c=>c.theme===t);return L.length?`<div style="font-weight:600;margin:10px 0 4px">${t}</div>`+L.map(c=>`<div class="risk"><b>${c.id}</b> ${esc(c.q)} <span class="pill z-${c.req}">${c.req}</span></div>`).join(''):''}).join('') : `<h3 style="font-size:15px;color:var(--navy)">Open gaps (${a.gaps.length}) · readiness ${pct(a.readiness)}</h3>`+
+    (a.gaps.length? [...new Set(a.ctrls.map(c=>c.theme))].filter(t=>gapsByTheme[t]).map(t=>`<div style="font-weight:600;margin:10px 0 4px">${t}</div>`+gapsByTheme[t].sort((x,y)=>zOrder[x.req]-zOrder[y.req]).map(g=>`<div class="gapitem"><b>${g.id}</b> ${esc(g.q)} <span class="pill z-${g.req}">${g.req}</span>${g.ans==='Unsure'?' <span class="pill" style="background:#eee">Unsure</span>':''}<div><i>Risk:</i> ${esc(g.weak)}</div><div><i>Action:</i> ${esc(g.act)}</div><div class="ref">${esc(g.ref)}</div></div>`).join('')).join('') : '<p>No open gaps among required controls.</p>')+
+    (a.na?`<p class="sub">${a.na} required control(s) not answered yet.</p>`:''))+`</div></div>`;
+  document.getElementById('detail').innerHTML=html;
+  if(scroll) document.getElementById('detailCard').scrollIntoView({behavior:'smooth'});
+}
+
+function csv(){
+  const head=['Project','Department','Reach','Impact','Freedom','Amplifiers','Start zone','Final zone','Required controls','In place','Gaps','Readiness','Risks to watch'];
+  const rows=PROJECTS.map(p=>[shortName(p),p.profile['Department / agency'],p.profile['Reach of capability'],IMPACT[p.a.imp-1],FREE[p.a.fr-1],p.a.amps.map(x=>AMP_SHORT[x]).join('; '),p.a.start,p.a.final,p.a.reqCount,p.a.inPlace,p.a.gaps.length,pct(p.a.readiness),p.a.risks.join('; ')]);
+  const s=[head,...rows].map(r=>r.map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'})); a.download='agentic_ai_risk_summary.csv'; a.click();
+}
+
+const drop=document.getElementById('drop');
+['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',ev=>handleFiles([...ev.dataTransfer.files]));
+document.getElementById('file').onchange=e=>handleFiles([...e.target.files]);
+document.getElementById('file2').onchange=e=>handleFiles([...e.target.files]);
+document.getElementById('sampleBtn').onclick=()=>addProjects(JSON.parse(JSON.stringify(BANK.sample)).map(p=>({...p,source:'sample'})));
+document.getElementById('clearBtn').onclick=()=>{PROJECTS=[];showErr([]);render();};
+document.getElementById('csvBtn').onclick=csv;
+document.getElementById('pick').onchange=e=>showDetail(e.target.value,false);
+</script>
+</body>
+</html>

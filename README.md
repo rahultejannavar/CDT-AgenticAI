@@ -2,7 +2,7 @@
 
 Tools to help the **California Department of Technology (CDT)** decide **which tasks to give to an AI agent, and how much freedom that agent should have.**
 
-Built by a Carnegie Mellon University Heinz College team for *90-793 Policy Innovation Lab: Public Interest Technology* (Fall 2026), with CDT as the client.
+Built by a Carnegie Mellon University Heinz College team for *90-793 Policy Innovation Lab: Public Interest Technology* (Fall 2026), with California Department of Technology.
 
 ---
 

@@ -10,11 +10,11 @@ Built by a Carnegie Mellon University Heinz College team for *90-793 Policy Inno
 
 | Tool | What it answers | Open it |
 |---|---|---|
-| **Combined page** (start here) | *Both tools in one page: proposed agents, a risk assessment form and a project comparison* | [Open the combined page](https://rahultejannavar.github.io/CDT-AgenticAI/) |
-| **Opportunity Map** (Use Case Inventory) | *Where could an agent help at CDT?* | [Open the Opportunity Map](https://rahultejannavar.github.io/CDT-AgenticAI/opportunity-map/) |
-| **Risk Assessment** | *How risky is a proposed agent, and which safeguards does it need?* | [Open the Risk Assessment dashboard](https://rahultejannavar.github.io/CDT-AgenticAI/risk-assessment/) |
+| **Combined page** (main tool) | *Both tools in one page: proposed agents, a risk assessment form and a project comparison* | [Open the combined page](https://rahultejannavar.github.io/CDT-AgenticAI/) |
+| **Opportunity Map** (Use Case Inventory, standalone) | *Where could an agent help at CDT?* | [Open the Opportunity Map](https://rahultejannavar.github.io/CDT-AgenticAI/opportunity-map/) |
+| **Risk Assessment workbook and dashboard** (secondary) | *How risky is a proposed agent, and which safeguards does it need?* | [Open the Risk Assessment dashboard](https://rahultejannavar.github.io/CDT-AgenticAI/risk-assessment/) |
 
-The two tools address separate questions. Each can be used on its own or together on the combined page. There, the risk assessment is a form that runs in the browser, and answers are saved only in that browser.
+The combined page is the main tool. Its risk assessment is a form that runs in the browser, and answers are saved only in that browser. The Excel workbook and its dashboard are a secondary option for teams that prefer to work in a spreadsheet.
 
 ---
 
@@ -76,10 +76,21 @@ An inventory of **17 proposed opportunities** where an AI agent could support CD
 ### What it is
 A self-assessment that places one proposed agent on a risk matrix, shows which risks to watch, and checks whether the safeguards required for its risk zone are in place.
 
-- **Workbook** (`agentic-ai-risk-assessment-template-v3.xlsx`): where a project team answers the questions. Use one workbook per project.
-- **Dashboard** (`index.html`): displays results and compares projects in the browser.
+- **Combined page** (main): answer the questions in a form on the combined page. Results update as you go, and finished assessments can be compared under **Compare projects**.
+- **Workbook** (secondary, `agentic-ai-risk-assessment-template-v3.xlsx`): the same questions in a spreadsheet. Use one workbook per project.
+- **Dashboard** (secondary, `risk-assessment/index.html`): displays results from completed workbooks and compares projects in the browser.
 
 ### How to use it
+
+**On the combined page (main)**
+1. Open the [combined page](https://rahultejannavar.github.io/CDT-AgenticAI/).
+2. Choose an agent under **Proposed agents** and select **Assess this agent's risk**, or start from the **Risk assessment** tab.
+3. Answer the questions. Results update as you go.
+4. Use **Download a copy** to move an assessment to another computer, or **Print or save as PDF** to share the results.
+
+Answers are saved only in your browser. Do not enter confidential information, personal data or security details.
+
+**With the Excel workbook (secondary)**
 1. Download the workbook and open it in Excel or Google Sheets (File → Import).
 2. Read the **Read Me** sheet.
 3. Fill in **Project Profile** (basic details about the agent).

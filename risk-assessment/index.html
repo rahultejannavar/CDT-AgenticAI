@@ -6,8 +6,8 @@
 <title>Agentic AI Risk Dashboard</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" onerror="window._libError=true"></script>
 <style>
-:root{--navy:#1F3864;--blue:#2E5597;--ink:#1d2433;--muted:#5b6475;--line:#dde3ec;--bg:#f5f7fb;--card:#fff;--soft:#eaf0f8;
---low:#C6EFCE;--lowT:#1e6b34;--med:#FFEB9C;--medT:#7a5c00;--high:#F8CBAD;--highT:#8a3b12;--crit:#E06666;--critT:#fff;--gap:#c0392b;--ok:#2e7d4f}
+:root{--navy:#033C5A;--blue:#0076A8;--ink:#1B2A36;--muted:#4E5A6A;--line:#CFDFE8;--bg:#F6FAFC;--card:#fff;--soft:#EEF5F9;
+--low:#CCEEFA;--lowT:#033C5A;--med:#FFE59E;--medT:#033C5A;--high:#F6C9A4;--highT:#033C5A;--crit:#A64D22;--critT:#fff;--gap:#A64D22;--ok:#0076A8}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45}
 header{background:var(--navy);color:#fff;padding:22px 16px}
@@ -21,7 +21,7 @@ main{padding:20px 0 40px}
 .card .sub{margin:0 0 14px;color:var(--muted);font-size:13px}
 .btn{display:inline-block;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:7px;padding:8px 14px;font-size:13px;cursor:pointer;margin:4px 6px 4px 0}
 .btn.ghost{background:#fff;color:var(--blue)}
-.drop{border:2px dashed #aab6c8;border-radius:10px;padding:26px;text-align:center;background:#fafcff}
+.drop{border:2px dashed #8FAFC2;border-radius:10px;padding:26px;text-align:center;background:#F6FAFC}
 .drop.over{background:var(--soft);border-color:var(--blue)}
 .hidden{display:none!important}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
@@ -42,10 +42,10 @@ main{padding:20px 0 40px}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th{background:var(--navy);color:#fff;text-align:left;font-weight:600;padding:7px 8px;white-space:nowrap}
 td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
-tr.click{cursor:pointer}tr.click:hover td{background:#f3f6fb}
+tr.click{cursor:pointer}tr.click:hover td{background:#F7FBFD}
 .hm td.c{text-align:center;font-weight:600;min-width:64px}
-.on{background:#F8CBAD;color:#8a3b12}.off{background:#f4f6f9;color:#9aa3b2}
-.bar{display:flex;height:18px;border-radius:5px;overflow:hidden;background:#eef1f6;min-width:160px}
+.on{background:#F6C9A4;color:#033C5A}.off{background:#F6FAFC;color:#8A99A6}
+.bar{display:flex;height:18px;border-radius:5px;overflow:hidden;background:#E3EEF4;min-width:160px}
 .bar span{display:block;height:100%}
 .b-ok{background:var(--ok)}.b-gap{background:var(--gap)}.b-na{background:#c9d0db}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:10px}
@@ -59,14 +59,14 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f3f6fb}
 .path .arr{color:var(--muted)}
 .risk{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px}
 .risk .fam{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
-.gapitem{border-left:4px solid var(--gap);background:#fdf3f2;padding:8px 10px;border-radius:0 6px 6px 0;margin-bottom:6px}
+.gapitem{border-left:4px solid var(--gap);background:#F8E6DD;padding:8px 10px;border-radius:0 6px 6px 0;margin-bottom:6px}
 .gapitem .ref{font-size:12px;color:var(--muted)}
 .rec{padding:10px 12px;border-radius:8px;background:var(--soft);margin-bottom:8px}
 select{padding:7px 9px;border-radius:7px;border:1px solid var(--line);font-size:14px;max-width:100%}
 .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px}
 .toolbar .info{color:var(--muted);margin-right:auto}
 footer{color:var(--muted);font-size:12px;padding:10px 0 30px}
-.err{background:#fdecea;color:#8a1c1c;border-radius:8px;padding:10px;margin-top:10px}
+.err{background:#F8E6DD;color:#A64D22;border-radius:8px;padding:10px;margin-top:10px}
 @media (max-width:760px){.grid2{grid-template-columns:1fr}.matrix{grid-template-columns:70px repeat(3,1fr)}.cell{min-height:90px;padding:6px}.chip{font-size:11px}header h1{font-size:20px}}
 @media print{body{background:#fff}.noprint,.toolbar,#upload{display:none!important}.card{break-inside:avoid;border-color:#ccc}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
@@ -167,7 +167,7 @@ const IMPACT = ['Low','Medium','High'];
 const FREE = ['Level 1: Suggests','Level 2: Acts with approval','Level 3: Acts on its own'];
 const AMP = BANK.risk.filter(r=>r[0][0]==='M');
 const AMP_SHORT = {M1:'Wide reach',M2:'Low observability',M3:'Untrusted input',M4:'Sensitive access',M5:'Outside change'};
-const ZCOL = {Low:'#4caf6a',Medium:'#e0b100',High:'#e07b39',Critical:'#c62828'};
+const ZCOL = {Low:'#00A9E0',Medium:'#FDB813',High:'#D97A27',Critical:'#A64D22'};
 let PROJECTS = [];
 
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -266,7 +266,7 @@ function showErr(errs){ document.getElementById('errors').innerHTML = errs.lengt
 
 const shortName = p => p.profile['Project name'];
 const pill = z => `<span class="pill z-${z}">${z}</span>`;
-const TB={'Opportunity':['#e6f4ea','#1e5b2e','Opportunity map'],'Real use case':['#e3f0ff','#174a8b','Real use case'],'Scenario':['#f1e8ff','#5b2d91','Scenario'],'Hypothetical':['#eef1f5','#4a5568','Hypothetical']};
+const TB={'Opportunity':['#E3F1F8','#033C5A','Opportunity map'],'Real use case':['#033C5A','#FFFFFF','Real use case'],'Scenario':['#EEF5F9','#0076A8','Scenario'],'Hypothetical':['#eef1f5','#4a5568','Hypothetical']};
 const typeBadge = p => p.type&&TB[p.type]?` <span class="pill" style="background:${TB[p.type][0]};color:${TB[p.type][1]}">${TB[p.type][2]}</span>`:'';
 const pct = v => Math.round(v*100)+'%';
 
@@ -301,7 +301,7 @@ function render(){
   mx.querySelectorAll('.chip').forEach(c=>c.onclick=()=>showDetail(c.dataset.n,true));
   // Summary
   document.getElementById('summary').innerHTML = `<tr><th>Project</th><th>Department</th><th>Reach</th><th>Impact</th><th>Freedom</th><th>Amplifiers</th><th>Start</th><th>Final</th><th>Readiness</th><th>Gaps</th></tr>`+
-   P.map(p=>`<tr class="click" data-n="${esc(shortName(p))}"><td><b>${esc(shortName(p))}</b>${typeBadge(p)}${p.a.complete?'':' <span class="pill" style="background:#fdecea;color:#8a1c1c">incomplete</span>'}</td><td>${esc(p.profile['Department / agency'])}</td><td>${esc(p.profile['Reach of capability'])}</td><td>${IMPACT[p.a.imp-1]}</td><td>Level ${p.a.fr}</td><td>${p.a.amps.length}</td><td>${pill(p.a.start)}</td><td>${pill(p.a.final)}</td><td>${p.a.assessed?pct(p.a.readiness):'<span style="color:var(--muted)">Not assessed</span>'}</td><td>${p.a.assessed?p.a.gaps.length:'–'}</td></tr>`).join('');
+   P.map(p=>`<tr class="click" data-n="${esc(shortName(p))}"><td><b>${esc(shortName(p))}</b>${typeBadge(p)}${p.a.complete?'':' <span class="pill" style="background:#F8E6DD;color:#A64D22">incomplete</span>'}</td><td>${esc(p.profile['Department / agency'])}</td><td>${esc(p.profile['Reach of capability'])}</td><td>${IMPACT[p.a.imp-1]}</td><td>Level ${p.a.fr}</td><td>${p.a.amps.length}</td><td>${pill(p.a.start)}</td><td>${pill(p.a.final)}</td><td>${p.a.assessed?pct(p.a.readiness):'<span style="color:var(--muted)">Not assessed</span>'}</td><td>${p.a.assessed?p.a.gaps.length:'–'}</td></tr>`).join('');
   document.querySelectorAll('#summary tr.click').forEach(r=>r.onclick=()=>showDetail(r.dataset.n,true));
   // Amplifiers
   document.getElementById('amps').innerHTML = `<tr><th>Project</th>${AMP.map(a=>`<th>${AMP_SHORT[a[0]]}</th>`).join('')}<th>Uplift</th></tr>`+
@@ -314,7 +314,7 @@ function render(){
   document.getElementById('ready').innerHTML = `<tr><th>Project</th><th>Final zone</th><th>Required</th><th style="min-width:200px">Status of required controls</th><th>Readiness</th></tr>`+
    P.map(p=>{const t=p.a.reqCount||1;if(!p.a.assessed)return `<tr><td>${esc(shortName(p))}</td><td>${pill(p.a.final)}</td><td>${p.a.reqCount}</td><td colspan="2" style="color:var(--muted)">Controls not assessed. The zone would require ${p.a.reqCount} controls.</td></tr>`;return `<tr><td>${esc(shortName(p))}</td><td>${pill(p.a.final)}</td><td>${p.a.reqCount}</td><td><div class="bar"><span class="b-ok" style="width:${p.a.inPlace/t*100}%"></span><span class="b-gap" style="width:${p.a.gaps.length/t*100}%"></span><span class="b-na" style="width:${p.a.na/t*100}%"></span></div></td><td>${pct(p.a.readiness)}</td></tr>`}).join('');
   // Theme table
-  const heat = v => v===null?'#f4f6f9':(v>=0.8?'#C6EFCE':v>=0.5?'#FFEB9C':'#F8CBAD');
+  const heat = v => v===null?'#F6FAFC':(v>=0.8?'#CCEEFA':v>=0.5?'#FFE59E':'#F6C9A4');
   const THEMES=[...new Set(BANK.themes.concat(...PA.map(p=>p.a.ctrls.map(c=>c.theme))))].filter(Boolean);
   document.getElementById('themes').innerHTML = !PA.length?'<tr><td>No project has controls assessed yet.</td></tr>':`<tr><th>Theme</th>${PA.map(p=>`<th title="${esc(shortName(p))}">${esc(shortName(p).split('.')[0])}</th>`).join('')}</tr>`+
    THEMES.map(th=>`<tr><td>${th}</td>${PA.map(p=>{const req=p.a.ctrls.filter(c=>c.theme===th&&c.required);const ok=req.filter(c=>c.status==='In place').length;const v=req.length?ok/req.length:null;return `<td class="c" style="background:${heat(v)}">${v===null?'n/a':pct(v)}</td>`}).join('')}</tr>`).join('');
@@ -366,7 +366,7 @@ function showDetail(name,scroll){
   const gapsByTheme={}; a.gaps.forEach(g=>{(gapsByTheme[g.theme]=gapsByTheme[g.theme]||[]).push(g);});
   const zOrder={High:0,Medium:1,Low:2};
   let html=`<div class="verdict z-${a.final}"><h3>${esc(name)}: ${a.final} risk${p.type==='Real use case'?' (illustrative)':''}</h3><div>${p.type==='Real use case'?'If CDT and the owner confirm this level: ':''}${esc(a.verdict)}</div></div>`;
-  if(p.note) html+=`<div class="rec" style="background:#fff7e0">${esc(p.note)}</div>`;
+  if(p.note) html+=`<div class="rec" style="background:#FFF4D6">${esc(p.note)}</div>`;
   html+=`<p style="margin:6px 0">${esc(p.profile['What the agent does']||'')}</p>`;
   html+=`<p class="sub">${esc(p.profile['Department / agency']||'')} · ${esc(p.profile['Business capability']||'')} · Reach: ${esc(p.profile['Reach of capability']||'n/a')} · ${esc(p.profile['Model / vendor']||'')}</p>`;
   html+=`<div class="path"><span class="step">Impact: <b>${IMPACT[a.imp-1]}</b></span><span class="arr">×</span><span class="step">Freedom: <b>${FREE[a.fr-1]}</b></span><span class="arr">→</span>${pill(a.start)}<span class="arr">+ ${a.amps.length} amplifier${a.amps.length===1?'':'s'} (${a.amps.map(x=>AMP_SHORT[x]).join(', ')||'none'})</span><span class="arr">→</span>${pill(a.final)}</div>`;

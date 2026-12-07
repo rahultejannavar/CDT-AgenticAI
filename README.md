@@ -1,8 +1,8 @@
-# CDT-AgenticAI
+# The California Department of Technology - AgenticAI
 
 Tools to help the **California Department of Technology (CDT)** decide **which tasks to give to an AI agent, and how much freedom that agent should have.**
 
-Built by a Carnegie Mellon University Heinz College team for *90-793 Policy Innovation Lab: Public Interest Technology* (Fall 2026), with California Department of Technology.
+Built by a Carnegie Mellon University Heinz College team for *90-793 Policy Innovation Lab: Public Interest Technology* (Fall 2026), with the California Department of Technology.
 
 ---
 
@@ -14,7 +14,7 @@ Built by a Carnegie Mellon University Heinz College team for *90-793 Policy Inno
 | **Opportunity Map** (Use Case Inventory, standalone) | *Where could an agent help at CDT?* | [Open the Opportunity Map](https://rahultejannavar.github.io/CDT-AgenticAI/opportunity-map/) |
 | **Risk Assessment workbook and dashboard** (secondary) | *How risky is a proposed agent, and which safeguards does it need?* | [Open the Risk Assessment dashboard](https://rahultejannavar.github.io/CDT-AgenticAI/risk-assessment/) |
 
-The combined page is the main tool. Its risk assessment is a form that runs in the browser, and answers are saved only in that browser. The Excel workbook and its dashboard are a secondary option for teams that prefer to work in a spreadsheet.
+The combined page is the main tool. The risk assessment is a browser-based form, and answers are saved only in that browser. The Excel workbook and its dashboard are a secondary option for teams that prefer to work in a spreadsheet.
 
 ---
 
@@ -55,19 +55,19 @@ CDT-AgenticAI/
 ## 1. Opportunity Map
 
 ### What it is
-An inventory of **17 proposed opportunities** where an AI agent could support CDT's work. Each has a defined limit where a person stays in charge.
+An inventory of **17 proposed opportunities** where an AI agent could support CDT’s work. Each has a defined limit where a person stays in charge.
 
 ### How it was built
 1. **Started from the WEF's 70 government functions.** WEF readiness ratings were used as global reference points, not as scores for CDT.
-2. **Matched functions to CDT's work** using CDT's public web pages and approximate CDT job roles. Each function was labeled *direct link*, *partial link*, *needs further review* or *outside scope*.
-3. **Narrowed broad functions into specific tasks.** For each task we defined the users, information needed, steps, output and limit. This produced 14 opportunities.
+2. **Matched functions to CDT's work** using CDT's public web pages and approximate CDT job roles. Each function was labeled *direct link*, *partial link*, *needs further review*, or *outside scope*.
+3. **Narrowed broad functions into specific tasks.** For each task, we defined the users, information needed, steps, output, and limits. This produced 14 opportunities.
 4. **Refined through a CDT interview** (November 13), which added three more (O15 service matching, O16 AI setup, O17 legal review) for a total of 17.
 5. **Recorded for each opportunity:** sources, why CDT is well placed to own it, and possible gains and how to measure them. Each also has an illustrative worked example of how it could work.
 
 ### Reading it
 - **O01–O17** are identification numbers, **not a ranking**.
 - **WEF numbers (1–70)** and **source IDs (S01–S13)** are separate numbering systems. Matching numbers do not mean matching items.
-- Opportunities are **proposed, not confirmed**. None has yet been walked through with the staff who do the work.
+- Opportunities are **proposed, not confirmed**. None has been walked through with the staff who do the work yet.
 
 ---
 
@@ -84,7 +84,7 @@ A self-assessment that places one proposed agent on a risk matrix, shows which r
 
 **On the combined page (main)**
 1. Open the [combined page](https://rahultejannavar.github.io/CDT-AgenticAI/).
-2. Choose an agent under **Proposed agents** and select **Assess this agent's risk**, or start from the **Risk assessment** tab.
+2. Choose an agent under **Proposed agents** and select **Assess this agent’s risk**, or start from the **Risk assessment** tab.
 3. Answer the questions. Results update as you go.
 4. Use **Download a copy** to move an assessment to another computer, or **Print or save as PDF** to share the results.
 

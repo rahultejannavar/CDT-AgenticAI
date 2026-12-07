@@ -10,10 +10,11 @@ Built by a Carnegie Mellon University Heinz College team for *90-793 Policy Inno
 
 | Tool | What it answers | Open it |
 |---|---|---|
+| **Combined page** (start here) | *Both tools in one page: proposed agents, a risk assessment form and a project comparison* | [Open the combined page](https://rahultejannavar.github.io/CDT-AgenticAI/) |
 | **Opportunity Map** (Use Case Inventory) | *Where could an agent help at CDT?* | [Open the Opportunity Map](https://rahultejannavar.github.io/CDT-AgenticAI/opportunity-map/) |
 | **Risk Assessment** | *How risky is a proposed agent, and which safeguards does it need?* | [Open the Risk Assessment dashboard](https://rahultejannavar.github.io/CDT-AgenticAI/risk-assessment/) |
 
-The two tools address separate questions. Each can be used on its own.
+The two tools address separate questions. Each can be used on its own or together on the combined page. There, the risk assessment is a form that runs in the browser, and answers are saved only in that browser.
 
 ---
 
@@ -21,6 +22,7 @@ The two tools address separate questions. Each can be used on its own.
 
 ```
 CDT-AgenticAI/
+├── index.html                                       Combined page (the site's home page)
 ├── opportunity-map/
 │   └── index.html                                   Opportunity Map (web page)
 ├── risk-assessment/
@@ -59,12 +61,12 @@ An inventory of **17 proposed opportunities** where an AI agent could support CD
 1. **Started from the WEF's 70 government functions.** WEF readiness ratings were used as global reference points, not as scores for CDT.
 2. **Matched functions to CDT's work** using CDT's public web pages and approximate CDT job roles. Each function was labeled *direct link*, *partial link*, *needs further review* or *outside scope*.
 3. **Narrowed broad functions into specific tasks.** For each task we defined the users, information needed, steps, output and limit. This produced 14 opportunities.
-4. **Refined through CDT interviews**, which added three more (O15 service matching, O16 AI setup, O17 legal review) for a total of 17.
-5. **Recorded for each opportunity:** sources, why CDT is well placed to own it, possible gains and how to measure them, and workforce and data-security risks.
+4. **Refined through a CDT interview** (November 13), which added three more (O15 service matching, O16 AI setup, O17 legal review) for a total of 17.
+5. **Recorded for each opportunity:** sources, why CDT is well placed to own it, and possible gains and how to measure them. Each also has an illustrative worked example of how it could work.
 
 ### Reading it
 - **O01–O17** are identification numbers, **not a ranking**.
-- **WEF numbers (1–70)** and **source IDs (S01–S15)** are separate numbering systems. Matching numbers do not mean matching items.
+- **WEF numbers (1–70)** and **source IDs (S01–S13)** are separate numbering systems. Matching numbers do not mean matching items.
 - Opportunities are **proposed, not confirmed**. None has yet been walked through with the staff who do the work.
 
 ---

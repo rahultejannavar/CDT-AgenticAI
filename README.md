@@ -112,7 +112,7 @@ Edit **yellow cells only**. Do not rename sheets or move the Q ID column, becaus
 - Results show readiness (controls in place ÷ controls required), open gaps, and risks to watch.
 
 ### Sources
-- **California law and policy:** Ralph C. Dills Act; SB 896 (GenAI Accountability Act); AB 302 (high-risk automated decision system inventory); SB 947 (No Robo Bosses Act); AB 1883; Civil Rights Council automated decision system regulations; Information Practices Act; California Public Records Act; EO N-12-23; EO N-6-26; SIMM 5305-F; SAM 5300
+- **California law and policy:** Ralph C. Dills Act; SB 896 (GenAI Accountability Act); AB 302 (high-risk automated decision system inventory); SB 947 (No Robo Bosses Act); AB 1883; Civil Rights Council automated decision system regulations; Information Practices Act; California Public Records Act; EO N-12-23; EO N-6-26; SAM 5300
 - **Frameworks:** WEF *Making Agentic AI Work for Government* (2026); NIST AI Risk Management Framework 1.0; OWASP Top 10 for LLM Applications; California Enterprise Architecture Framework
 
 ### For people maintaining the tool
